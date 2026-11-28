@@ -1,6 +1,6 @@
 # BSPWN user manual
 
-*Using it, changing it, making it yours.* Built 2026-11-27 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
+*Using it, changing it, making it yours.* Built 2026-11-28 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
 a one-page [cheatsheet](BSPWN-cheatsheet.md) ([PDF](BSPWN-cheatsheet.pdf)) and an [interactive version](interactive.html) you open in a browser to practise the keys.
 
 ## Contents
@@ -777,7 +777,7 @@ The public git history (commit dates and authors) is the record of who made what
     polybar/ config.ini  launch.sh  scripts/
     conky/   hud.conf  hud.lua
   dot/.zsh/  dot/.tmux.conf        shell and tmux
-  dot/theme/                       bundled GTK theme and icons
+  dot/theme/                       bundled GTK theme (icons: downloaded)
   scripts/   themer/  palette_check.py  wallpaper/  tests/  docs/
   system/                          root files (acpi, ly, X11, tlp, lock screen)
   install.sh  install/             installer

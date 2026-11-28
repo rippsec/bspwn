@@ -196,10 +196,6 @@ ff() {
         | tee /dev/tty | xclip -selection clipboard
 }
 
-colors() {
-    bash "$HOME/.config/kitty/colors.sh"
-}
-
 rsp() {
     sudo rsync -rhazc --info=progress2 "$@"
 }

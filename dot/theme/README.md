@@ -5,7 +5,7 @@ Regenerate it from https://github.com/daniruiz/flat-remix-gtk (needs make, inksc
 
     ./generate-color-theme.sh Slate '#26272C' '#f2efe9'   # highlight, highlight text
 
-Icons (Flat-Remix-Black-Dark) are bundled in `icons/` (stock upstream copy from https://github.com/daniruiz/flat-remix; the installer re-downloads it only if missing).
+Icons (Flat-Remix-Black-Dark, unmodified upstream) are not bundled: `install/themes.sh` downloads only that folder from https://github.com/daniruiz/flat-remix, pinned to a tested commit (`FLAT_REMIX_COMMIT`).
 
 ## Switching themes live
 

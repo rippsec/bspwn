@@ -254,7 +254,7 @@ const TREE=[['~/.bspwn','the git repository. Everything below lives here.',[
 ['dot/.config/bspwm/','bspwmrc (rules, colours), start (autostart), power.conf, modes/, scripts/'],
 ['dot/.config/sxhkd/sxhkdrc','every desktop shortcut'],['dot/.config/polybar/config.ini','the bar'],['dot/.config/conky/','the HUD column on the right'],
 ['dot/.config/rofi/, dunst/','launcher and notifications'],['dot/.config/kitty/, alacritty/','terminals and their palette'],
-['dot/.tmux.conf','tmux'],['dot/.zsh/','shell: aliases, functions, plugins, prompt'],['dot/theme/','bundled GTK theme and icons'],
+['dot/.tmux.conf','tmux'],['dot/.zsh/','shell: aliases, functions, plugins, prompt'],['dot/theme/','bundled GTK theme (icons: downloaded)'],
 ['scripts/','themer, palette_check.py, wallpaper generators, tests, docs builder'],['system/','root-level files (lid handler, login manager, lock screen)'],
 ['docs/','this page, the PDF manual, the cheatsheet'],['CLAUDE.md','instructions Claude Code reads automatically']]]];
 function rFiles(m){m.innerHTML=`<h2>Where things live</h2><p class="lead">Each folder in ~/.config is a symlink into the repo, so editing either path edits the same file.</p>`+TREE.map(([a,b,c])=>`<div class="card"><b>${esc(a)}</b> <span style="color:var(--dim)">${esc(b)}</span><table>${c.map(([x,y])=>`<tr><td><code>${esc(x)}</code></td><td>${esc(y)}</td></tr>`).join('')}</table></div>`).join('')}

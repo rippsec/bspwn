@@ -28,7 +28,7 @@ pkill -x -U "$EUID" xss-lock 2>/dev/null   # strays started outside this supervi
 IDLE_LOCK=${IDLE_LOCK:-300}   # seconds of inactivity before the lock
 child=; watcher=
 watch_idle() {
-  local idle blanked=0 i
+  local idle blanked=0
   while :; do
     sleep 3
     idle=$(xssstate -i 2>/dev/null) || continue
@@ -37,7 +37,7 @@ watch_idle() {
     (( idle >= IDLE_LOCK )) || continue
     pgrep -u "$EUID" -x i3lock >/dev/null || { logger -t idle-lock "idle ${idle}s: locking"; xlock </dev/null >/dev/null 2>&1 & }
     (( blanked )) && continue
-    for i in {1..20}; do pgrep -u "$EUID" -x i3lock >/dev/null && break; sleep 0.5; done
+    for _ in {1..20}; do pgrep -u "$EUID" -x i3lock >/dev/null && break; sleep 0.5; done
     if pgrep -u "$EUID" -x i3lock >/dev/null; then
       sleep 2                                                 # let the lock paint before the display goes off
       xset dpms force off; blanked=1

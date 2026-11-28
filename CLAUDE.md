@@ -39,7 +39,7 @@ This repo is public. Nothing in it, or in its history, may identify or describe 
 | `dot/.config/sxhkd/sxhkdrc` | **every desktop shortcut** |
 | `dot/.config/polybar/config.ini` | the bar (`launch.sh` restarts it; `scripts/` has helper scripts) |
 | `dot/.tmux.conf`, `dot/.zsh/` | tmux and the shell. `~/.zshrc` is tiny and sources `dot/.zsh/init.zsh`, which loads `config/ prompt/ plugins/ aliases/ functions/ pentest/` in that order (then `exports.zsh`, `theme.zsh`, `~/.zshrc.local`); add a plugin/function/alias as a new `*.zsh` file in the right folder. Machine-specific shell bits go in `~/.zshrc.local` (not in git). The polybar LHOST/RHOST widgets rewrite the `lhost`/`rhost` lines of `~/.zshrc`: keep them there |
-| `dot/theme/` | bundled GTK theme and icons |
+| `dot/theme/` | bundled GTK theme (icons are downloaded by `install/themes.sh`) |
 | `scripts/` | `themer/` (theme GUI), `palette_check.py`, `wallpaper/gen_*.py`, `tests/test_power.py`, `docs/` (documentation builder) |
 | `system/` | root-level files (acpi, ly, X11, tlp, `bin/xlock*`), installed only by `install.sh -system` |
 | `install.sh`, `install/` | installer |
@@ -96,4 +96,4 @@ Keys: **sxhkd** reads `sxhkdrc` and runs `bspc ...` (window actions), scripts, o
 
 ## Things to leave alone unless asked
 
-The lock screen (`system/bin/xlock*`, PAM), the login manager setup, `libvibrant/` (vendored upstream source, unmodified), wallpaper art, and any `*.bak` files. The voice assistant that used to live in `jarvis/` was removed from this repository and is a separate project.
+The lock screen (`system/bin/xlock*`, PAM), the login manager setup, wallpaper art, and any `*.bak` files. The voice assistant that used to live in `jarvis/` was removed from this repository and is a separate project.
