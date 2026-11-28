@@ -10,6 +10,7 @@ BAT_BRIGHT=40          # % brightness cap on battery
 
 # desktop mode (cockpit | undercover) decides which picom config runs and whether conky starts
 DESK=$(cat "$HOME/.cache/bspwn-mode" 2>/dev/null)
+# shellcheck source=/dev/null  # mode profile chosen at runtime
 [[ -f $HOME/.config/bspwm/modes/$DESK.conf ]] && source "$HOME/.config/bspwm/modes/$DESK.conf"
 PICOM_CONF=${PICOM_CONF:-$HOME/.config/picom/picom.conf}
 CONKY=${CONKY:-1}

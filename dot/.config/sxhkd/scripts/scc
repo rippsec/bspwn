@@ -17,7 +17,6 @@ EOF
 
 base_folder="./"
 savefile=true
-region=false
 params="-window root"
 while test $# -gt 0; do
   case "$1" in

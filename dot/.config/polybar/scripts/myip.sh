@@ -7,8 +7,10 @@ get_ipaddr() {
     
     # Check if there's a custom IP set
     if [[ -f "$CURRENT_IP_FILE" ]] && [[ -s "$CURRENT_IP_FILE" ]]; then
-        local file_mode=$(head -n 1 "$CURRENT_IP_FILE" | cut -d':' -f1)
-        local file_value=$(head -n 1 "$CURRENT_IP_FILE" | cut -d':' -f2)
+        local file_mode
+        file_mode=$(head -n 1 "$CURRENT_IP_FILE" | cut -d':' -f1)
+        local file_value
+        file_value=$(head -n 1 "$CURRENT_IP_FILE" | cut -d':' -f2)
         
         # If it's in custom mode, return the stored IP
         if [[ "$file_mode" == "custom" ]]; then
@@ -18,7 +20,8 @@ get_ipaddr() {
             # Use specified interface
             local iface="$file_value"
             if ip link show "$iface" &>/dev/null; then
-                local ipaddr=$(ip -4 addr show "$iface" 2>/dev/null | grep -Po 'inet \K\d{1,3}(\.\d{1,3}){3}' | head -n1)
+                local ipaddr
+                ipaddr=$(ip -4 addr show "$iface" 2>/dev/null | grep -Po 'inet \K\d{1,3}(\.\d{1,3}){3}' | head -n1)
                 if [[ -n $ipaddr ]]; then
                     echo "$ipaddr"
                     return 0
@@ -32,7 +35,8 @@ get_ipaddr() {
     local interfaces=("tun0" "tap0" "eth0" "wlan0" "wlan1" "wlan2" "lo")
     for iface in "${interfaces[@]}"; do
         if ip link show "$iface" &>/dev/null; then
-            local ipaddr=$(ip -4 addr show "$iface" 2>/dev/null | grep -Po 'inet \K\d{1,3}(\.\d{1,3}){3}' | head -n1)
+            local ipaddr
+            ipaddr=$(ip -4 addr show "$iface" 2>/dev/null | grep -Po 'inet \K\d{1,3}(\.\d{1,3}){3}' | head -n1)
             if [[ -n $ipaddr ]]; then
                 echo "$ipaddr"
                 return 0

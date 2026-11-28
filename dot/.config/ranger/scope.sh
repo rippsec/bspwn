@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034  # upstream ranger template: some settings are only used by optional previews
 
 set -o noclobber -o noglob -o nounset -o pipefail
 IFS=$'\n'

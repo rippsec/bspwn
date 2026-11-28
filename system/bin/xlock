@@ -93,6 +93,7 @@ lock_classic() {
 start_scene() {   # start_scene SCENE FAILS
   local scene=$1 fails=$2 img="$dir/$1-$2.png" vars
   vars=$(/usr/local/bin/xlock-bsod "$scene" "$img" "$w" "$h" "$fails") || return 1
+  # shellcheck disable=SC2034  # all set by eval "$vars"; only some are used by this style
   local BAR_X BAR_Y BAR_W BAR_H TEXT_X TIME_Y DATE_Y TINY STATUS_X STATUS_Y STATUS_SIZE CLOCK
   eval "$vars"
   local font="Noto Sans" white=ffffffff
@@ -103,13 +104,13 @@ start_scene() {   # start_scene SCENE FAILS
   local args=(
     --nofork --image="$img" --color=000000
     --radius=1 --ring-width=1 --line-uses-inside
-    --inside-color=$none --ring-color=$none --separator-color=$none
-    --keyhl-color=$none --bshl-color=$none
-    --insidever-color=$none --ringver-color=$none --insidewrong-color=$none --ringwrong-color=$none
+    --inside-color="$none" --ring-color="$none" --separator-color="$none"
+    --keyhl-color="$none" --bshl-color="$none"
+    --insidever-color="$none" --ringver-color="$none" --insidewrong-color="$none" --ringwrong-color="$none"
     --verif-font="$font" --wrong-font="$font" --verif-size="$STATUS_SIZE" --wrong-size="$STATUS_SIZE"
     --verif-align=1 --wrong-align=1
     --verif-pos="$STATUS_X:$STATUS_Y" --wrong-pos="$STATUS_X:$STATUS_Y"
-    --verif-color=$white --wrong-color=$white
+    --verif-color="$white" --wrong-color="$white"
     --verif-text="$verif" --wrong-text="$wrong"
     --noinput-text="" --lock-text="" --lockfailed-text="" --no-modkey-text
     --ignore-empty-password
