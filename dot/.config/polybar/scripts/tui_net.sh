@@ -1,3 +1,4 @@
+#!/bin/bash
 TERMINAL=qterminal
 terminal=${TERMINAL:-xterm}  # Default terminal, fallback to xterm if not set
 

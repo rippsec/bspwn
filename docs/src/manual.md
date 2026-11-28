@@ -525,7 +525,7 @@ The public git history (commit dates and authors) is the record of who made what
     polybar/ config.ini  launch.sh  scripts/
     conky/   hud.conf  hud.lua
   dot/.zsh/  dot/.tmux.conf        shell and tmux
-  dot/theme/                       bundled GTK theme and icons
+  dot/theme/                       bundled GTK theme (icons: downloaded)
   scripts/   themer/  palette_check.py  wallpaper/  tests/  docs/
   system/                          root files (acpi, ly, X11, tlp, lock screen)
   install.sh  install/             installer

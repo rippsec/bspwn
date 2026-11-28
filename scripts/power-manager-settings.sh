@@ -1,3 +1,4 @@
+#!/bin/bash
 xfconf-query -c xfce4-power-manager -p "/xfce4-power-manager/battery-button-action" -s "3"
 xfconf-query -c xfce4-power-manager -p "/xfce4-power-manager/brightness-level-on-ac" -s "50"
 xfconf-query -c xfce4-power-manager -p "/xfce4-power-manager/brightness-level-on-battery" -s "25"

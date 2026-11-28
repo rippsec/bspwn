@@ -96,3 +96,8 @@ Desktop.ini
 # --- Cloud / Infrastructure State ---
 .terraform/
 terraform.tfstate
+
+# Not bundled: downloaded by install/themes.sh (pinned upstream commit)
+dot/theme/icons/
+# X session cookie: never commit
+.Xauthority

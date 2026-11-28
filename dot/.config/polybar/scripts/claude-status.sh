@@ -43,7 +43,7 @@ case "$1" in
     file="$DIR/$(session_id)"
     [[ -f $file && $(<"$file") == "$state" ]] && exit 0   # unchanged: no bar update
     echo "$state" >"$file"
-    [[ $state == done ]] && chime
+    [[ $state == 'done' ]] && chime
     refresh
     ;;
   end)
@@ -51,40 +51,54 @@ case "$1" in
     refresh
     ;;
   clear)
-    grep -lx done "$DIR"/* 2>/dev/null | xargs -r rm -f
+    grep -lx 'done' "$DIR"/* 2>/dev/null | xargs -r rm -f
     refresh
     ;;
   bar|watch)
     # working: pwntools-style spinner (plain ASCII: every font has it, the width never changes)
     SPIN=('[/]' '[-]' '[\]' '[|]')
-    render() {   # render FRAME
-      # sessions untouched for 12 h are treated as gone (crashed or killed terminal)
-      find "$DIR" -type f -mmin +720 -delete 2>/dev/null
-      local states n count=""
-      states=$(cat "$DIR"/* 2>/dev/null)
-      [[ -z $states ]] && { echo ""; return; }
-      n=$(wc -l <<<"$states")
-      (( n > 1 )) && count=" $n"
-      if grep -qx wait <<<"$states"; then
-        echo "%{F#e5383b}${ICON_WAIT}${count}%{F-}"
-      elif grep -qx busy <<<"$states"; then
-        echo "%{F#f2efe9}${SPIN[$1]}${count}%{F-}"
-      else
-        echo "%{F#f2efe9}%{u#f2efe9}%{+u}${ICON_DONE}${count}%{-u}%{F-}"
-      fi
+    # sessions untouched for 12 h are treated as gone (crashed or killed terminal)
+    prune() { find "$DIR" -type f -mmin +720 -delete 2>/dev/null; }
+    scan() {   # sets STATE (wait > busy > done, empty = no session) and N, using builtins only (no forks)
+      local f s w=0 b=0
+      STATE=; N=0
+      for f in "$DIR"/*; do
+        [[ -f $f ]] || continue
+        while IFS= read -r s || [[ -n $s ]]; do
+          (( N++ ))
+          case $s in wait) w=1 ;; busy) b=1 ;; esac
+        done <"$f"
+      done
+      (( N == 0 )) && return
+      if (( w )); then STATE='wait'; elif (( b )); then STATE='busy'; else STATE='done'; fi
     }
+    render() {   # render FRAME -> OUT
+      local count=""
+      (( N > 1 )) && count=" $N"
+      case $STATE in
+        "")   OUT="" ;;
+        wait) OUT="%{F#e5383b}${ICON_WAIT}${count}%{F-}" ;;
+        busy) OUT="%{F#f2efe9}${SPIN[$1]}${count}%{F-}" ;;
+        *)    OUT="%{F#f2efe9}%{u#f2efe9}%{+u}${ICON_DONE}${count}%{-u}%{F-}" ;;
+      esac
+    }
+    prune
     if [[ $1 == bar ]]; then
       f=${2:-0}; [[ $f =~ ^[0-3]$ ]] || f=0
-      render "$f"; exit 0
+      scan; render "$f"; echo "$OUT"; exit 0
     fi
-    f=0; last=
+    # sleep without forking: read with a timeout on a pipe that never delivers data
+    exec {NAP}<> <(:)
+    nap() { read -rt "$1" -u "$NAP" _ 2>/dev/null; }
+    f=0; last=; pruned=$SECONDS
     while :; do
-      out=$(render "$f")
-      if [[ $out != "$last" ]]; then echo "$out"; last=$out; fi
-      if grep -qx busy "$DIR"/* 2>/dev/null && ! grep -qx wait "$DIR"/* 2>/dev/null; then
-        f=$(( (f + 1) % ${#SPIN[@]} )); sleep 0.12
+      (( SECONDS - pruned >= 60 )) && { prune; pruned=$SECONDS; }
+      scan; render "$f"
+      if [[ $OUT != "$last" ]]; then echo "$OUT"; last=$OUT; fi
+      if [[ $STATE == busy ]]; then
+        f=$(( (f + 1) % ${#SPIN[@]} )); nap 0.12
       else
-        f=0; sleep 0.5
+        f=0; nap 0.5
       fi
     done
     ;;

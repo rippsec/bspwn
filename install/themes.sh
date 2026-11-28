@@ -8,22 +8,28 @@ source "$SCRIPT_DIR/utils.sh"
 
 PROJECT_ROOT="$(get_project_root)"
 
-# Fallback only: fetch the icon variant from the upstream repo when it is not bundled
+# Icons are not bundled: fetch only the Flat-Remix-Black-Dark folder from upstream, pinned to a tested commit
+# (sparse, blob-filtered clone: ~60 MB download instead of the whole repository).
+FLAT_REMIX_REPO="https://github.com/daniruiz/flat-remix"
+FLAT_REMIX_COMMIT="d9d882860c3284c255898eabf7ba6135960ad38a"
 _download_flat_remix_icons() {
   local dest="$1" variant="Flat-Remix-Black-Dark"
-  if [[ -d "$dest/$variant" ]]; then
+  if [[ -f "$dest/$variant/index.theme" ]]; then
     log "$variant already installed"
     return 0
   fi
-  log "Downloading $variant icons from GitHub..."
+  log "Downloading $variant icons from GitHub (commit ${FLAT_REMIX_COMMIT:0:7})..."
   local tmp; tmp=$(mktemp -d)
-  if git clone -q --depth=1 https://github.com/daniruiz/flat-remix "$tmp/fr"; then
-    cp -r "$tmp/fr/$variant" "$dest/"
+  if git clone -q --filter=blob:none --no-checkout --sparse "$FLAT_REMIX_REPO" "$tmp/fr" \
+     && git -C "$tmp/fr" sparse-checkout set --no-cone "/$variant/" \
+     && git -C "$tmp/fr" -c advice.detachedHead=false checkout -q "$FLAT_REMIX_COMMIT" \
+     && [[ -f "$tmp/fr/$variant/index.theme" ]]; then
+    cp -a "$tmp/fr/$variant" "$dest/"
     command -v gtk-update-icon-cache &>/dev/null \
       && gtk-update-icon-cache -f -t "$dest/$variant" &>/dev/null || true
     log "Installed $variant"
   else
-    log_warn "Could not download Flat-Remix icons; install $variant manually"
+    log_warn "Could not download Flat-Remix icons; install $variant manually from $FLAT_REMIX_REPO"
   fi
   rm -rf "$tmp"
 }
@@ -45,17 +51,8 @@ install_gtk_theme() {
     log_warn "Theme source not found: $theme_source"
   fi
 
-  # Bundled icons (Flat-Remix-Black-Dark); fall back to upstream if missing
-  local icon_source="$PROJECT_ROOT/dot/theme/icons"
-  if [[ -d "$icon_source" ]]; then
-    cp -a "$icon_source"/* "$icon_dest/"
-    command -v gtk-update-icon-cache &>/dev/null \
-      && gtk-update-icon-cache -f -t "$icon_dest/Flat-Remix-Black-Dark" &>/dev/null || true
-    log "Icons installed (Flat-Remix-Black-Dark)"
-  else
-    log_warn "Icon source not found: $icon_source"
-    _download_flat_remix_icons "$icon_dest"
-  fi
+  # Icons (Flat-Remix-Black-Dark, unmodified upstream) are downloaded, not bundled
+  _download_flat_remix_icons "$icon_dest"
 }
 
 install_cursor_theme() {

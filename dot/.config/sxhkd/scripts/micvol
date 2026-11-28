@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Get the default source index using shell parameter expansion
-DEFAULT_SOURCE_INDEX=0
+# Acts on the default microphone (@DEFAULT_SOURCE@), whatever its PipeWire/PulseAudio index is.
+DEFAULT_SOURCE_INDEX=@DEFAULT_SOURCE@
 display_volume() {
     if [ -z "$volume" ]; then
         echo "No Mic Found"
@@ -15,23 +15,22 @@ display_volume() {
     fi
 }
 
-# Use pactl once to get volume and mute status
-pactl_output=$(pactl list sources)
-volume=$(awk -v idx=$DEFAULT_SOURCE_INDEX '/#'${idx}'/{found=1;next} /#/ && found{exit} found{print $5}' <<< "$pactl_output")
-mute=$(awk -v idx=$DEFAULT_SOURCE_INDEX '/#'${idx}'/{found=1;next} /#/ && found{exit} found{print $2}' <<< "$pactl_output")
+# volume (e.g. "40%") and mute ("yes"/"no") of the default source; empty when there is no microphone
+volume=$(pactl get-source-volume "$DEFAULT_SOURCE_INDEX" 2>/dev/null | awk 'NR==1{print $5}')
+mute=$(pactl get-source-mute "$DEFAULT_SOURCE_INDEX" 2>/dev/null | awk '{print $2}')
 
 case $1 in
     "show-vol")
         display_volume
         ;;
     "inc-vol")
-        pactl set-source-volume $DEFAULT_SOURCE_INDEX +7%
+        pactl set-source-volume "$DEFAULT_SOURCE_INDEX" +7%
         ;;
     "dec-vol")
-        pactl set-source-volume $DEFAULT_SOURCE_INDEX -7%
+        pactl set-source-volume "$DEFAULT_SOURCE_INDEX" -7%
         ;;
     "toggle")
-        pactl set-source-mute $DEFAULT_SOURCE_INDEX toggle
+        pactl set-source-mute "$DEFAULT_SOURCE_INDEX" toggle
         ;;
     *)
         echo -e "Invalid script option\n usage: micvol.sh [ inc-vol| dec-vol| toggle| show-vol ]"

@@ -15,7 +15,7 @@
 <text xml:space="preserve" text-anchor="middle" x="277.52" y="-159.83" font-family="DejaVu Sans" font-size="11.00" fill="#111214">~/.bspwn &#160;&#160;(git repo)</text>
 <text xml:space="preserve" text-anchor="middle" x="277.52" y="-146.33" font-family="DejaVu Sans" font-size="11.00" fill="#111214">dot/.config/&lt;app&gt;/</text>
 <text xml:space="preserve" text-anchor="middle" x="277.52" y="-132.83" font-family="DejaVu Sans" font-size="11.00" fill="#111214">dot/.zsh, dot/.tmux.conf</text>
-<text xml:space="preserve" text-anchor="middle" x="277.52" y="-119.33" font-family="DejaVu Sans" font-size="11.00" fill="#111214">dot/theme/ (GTK + icons)</text>
+<text xml:space="preserve" text-anchor="middle" x="277.52" y="-119.33" font-family="DejaVu Sans" font-size="11.00" fill="#111214">dot/theme/ (GTK theme)</text>
 <text xml:space="preserve" text-anchor="middle" x="277.52" y="-105.83" font-family="DejaVu Sans" font-size="11.00" fill="#111214">scripts/ · system/ · assets/</text>
 </g>
 <!-- cfg -->

@@ -284,7 +284,7 @@ A standalone, window-manager-agnostic version (no bspwm specifics, a hooks direc
 [rippsec/themer](https://github.com/rippsec/themer).
 
 The default theme here is `Flat-Remix-GTK-Slate-Darkest`, a custom variant generated with the upstream
-[flat-remix-gtk](https://github.com/daniruiz/flat-remix-gtk) script and bundled in `dot/theme/themes` (icons: Flat-Remix-Black-Dark in `dot/theme/icons`).
+[flat-remix-gtk](https://github.com/daniruiz/flat-remix-gtk) script and bundled in `dot/theme/themes` (icons: Flat-Remix-Black-Dark, downloaded by `install/themes.sh` from upstream, pinned commit).
 To make your own: `./generate-color-theme.sh Name '#HIGHLIGHT' '#HIGHLIGHT_TEXT'` (needs `make inkscape sassc optipng`), then copy the result to `dot/theme/themes/` and `~/.themes/`.
 Modes keep their theme names in `dot/.config/bspwm/modes/*.conf`.
 
@@ -342,7 +342,7 @@ Only the ThinkPad has been tested so far: expect other laptops (a Dell, say) to 
 ## Repo layout
 
 ```
-dot/.config/<app>/      app configs (symlinked into ~/.config)      dot/theme/     bundled GTK theme + icons
+dot/.config/<app>/      app configs (symlinked into ~/.config)      dot/theme/     bundled GTK theme
 dot/.config/bspwm/      bspwmrc, start (autostart), modes/, power.conf, scripts/ (mode.sh, power tools, ...)
 scripts/                themer/, palette_check.py, wallpaper/, tests/
 install.sh, install/    installer (packages, fonts, themes, configs, ...)       system/   root-level files
