@@ -6,7 +6,7 @@
 # versions of acpid), we skip this script. (Purging and reinstalling acpid
 # resolves this situation, or simply deleting /etc/acpi/events/powerbtn.)
 
-if [ -f /etc/acpi/events/powerbtn -o -f /etc/acpi/events/powerbtn.dpkg-bak ] ; then 
+if [ -f /etc/acpi/events/powerbtn ] || [ -f /etc/acpi/events/powerbtn.dpkg-bak ] ; then 
 	logger Acpi-support not handling power button, acpid handler exists at /etc/acpi/events/powerbtn or /etc/acpi/events/powerbtn.dpkg-bak.
 	exit 0
 fi

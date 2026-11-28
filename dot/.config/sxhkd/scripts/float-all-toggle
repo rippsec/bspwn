@@ -12,7 +12,7 @@
 #          that would otherwise have spawned tiled.
 #   - OFF: only the windows THIS script touched are put back to tiled.
 #          Windows that are floating on their own (bspwmrc `bspc rule ...
-#          state=floating` dialogs: jadx-gui, Burp, Color_picker_gui.py,
+#          state=floating` dialogs: jadx-gui, Burp,
 #          Xfce4-notes, Sxiv, Maltego, tk/Tk, ...) are never touched, so they
 #          stay floating the whole time.
 

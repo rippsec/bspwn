@@ -31,8 +31,10 @@ update_ip_config() {
 get_ipaddr() {
     # Check if there's a custom IP set
     if [[ -f "$IP_CONFIG_FILE" ]] && [[ -s "$IP_CONFIG_FILE" ]]; then
-        local file_mode=$(head -n 1 "$IP_CONFIG_FILE" | cut -d':' -f1)
-        local file_value=$(head -n 1 "$IP_CONFIG_FILE" | cut -d':' -f2)
+        local file_mode
+        file_mode=$(head -n 1 "$IP_CONFIG_FILE" | cut -d':' -f1)
+        local file_value
+        file_value=$(head -n 1 "$IP_CONFIG_FILE" | cut -d':' -f2)
         
         # If it's in custom mode, return the stored IP
         if [[ "$file_mode" == "custom" ]]; then
@@ -42,7 +44,8 @@ get_ipaddr() {
             # Use specified interface
             local iface="$file_value"
             if ip link show "$iface" &>/dev/null; then
-                local ipaddr=$(ip -4 addr show "$iface" 2>/dev/null | grep -Po 'inet \K\d{1,3}(\.\d{1,3}){3}' | head -n1)
+                local ipaddr
+                ipaddr=$(ip -4 addr show "$iface" 2>/dev/null | grep -Po 'inet \K\d{1,3}(\.\d{1,3}){3}' | head -n1)
                 if [[ -n $ipaddr ]]; then
                     echo "$ipaddr"
                     return 0
@@ -56,7 +59,8 @@ get_ipaddr() {
     local interfaces=("tun0" "tap0" "enp0s25" "wlp3s0" "eth0" "wlan0")
     for iface in "${interfaces[@]}"; do
         if ip link show "$iface" &>/dev/null; then
-            local ipaddr=$(ip -4 addr show "$iface" 2>/dev/null | grep -Po 'inet \K\d{1,3}(\.\d{1,3}){3}' | head -n1)
+            local ipaddr
+            ipaddr=$(ip -4 addr show "$iface" 2>/dev/null | grep -Po 'inet \K\d{1,3}(\.\d{1,3}){3}' | head -n1)
             if [[ -n $ipaddr ]]; then
                 echo "$ipaddr"
                 return 0
@@ -88,7 +92,8 @@ validate_ip() {
 # Get the current mode and value of lhost
 get_lhost_mode() {
   if [[ -f "$IP_CONFIG_FILE" ]] && [[ -s "$IP_CONFIG_FILE" ]]; then
-    local file_content=$(head -n 1 "$IP_CONFIG_FILE")
+    local file_content
+    file_content=$(head -n 1 "$IP_CONFIG_FILE")
     echo "$file_content"
   else
     echo "auto:"
@@ -98,7 +103,6 @@ get_lhost_mode() {
 # Function to get all available network interfaces with IPs
 get_interfaces_with_ips() {
   local interfaces=()
-  local interfaces_with_ips=""
   
   # Get all interfaces with IPv4 addresses
   while read -r iface ipaddr; do
@@ -116,8 +120,10 @@ clear_lhost() {
   update_ip_config "auto" ""
   
   # Get the actual file path (resolving symlink)
-  local zshrc_actual=$(readlink -f "$ZSHRC_FILE")
-  local temp_file=$(mktemp)
+  local zshrc_actual
+  zshrc_actual=$(readlink -f "$ZSHRC_FILE")
+  local temp_file
+  temp_file=$(mktemp)
   
   # Process the file line by line, skipping the lhost variable
   while IFS= read -r line; do
@@ -162,11 +168,14 @@ set_lhost() {
   update_ip_config "$mode" "$ip_value"
   
   # Get the actual IP to display
-  local actual_ip=$(get_ipaddr)
+  local actual_ip
+  actual_ip=$(get_ipaddr)
   
   # Get the actual file path (resolving symlink)
-  local zshrc_actual=$(readlink -f "$ZSHRC_FILE")
-  local temp_file=$(mktemp)
+  local zshrc_actual
+  zshrc_actual=$(readlink -f "$ZSHRC_FILE")
+  local temp_file
+  temp_file=$(mktemp)
   local var_exists=0
   
   # Process the file line by line and update the variable if it exists
@@ -228,7 +237,7 @@ inline_edit() {
 # Typed IP = custom LHOST.
 # Esc = cancel · invalid input turns the box red and stays open.
 handle_edit() {
-  local current prefill= val err= sugg
+  local current prefill='' val err='' sugg
   current=$(get_ipaddr)
   while true; do
     sugg=$( { echo "auto"; ip -4 -o addr show 2>/dev/null | awk '$2 !~ /^(br-|docker|veth)/ {split($4,a,"/"); printf "%-11s %s\n", $2, a[1]}'; } )
@@ -246,7 +255,8 @@ handle_edit() {
 
 # Handle copy mode
 handle_copy() {
-  local current_ip=$(get_ipaddr)
+  local current_ip
+  current_ip=$(get_ipaddr)
   if [[ "$current_ip" != "offline" ]]; then
     echo -n "$current_ip" | xclip -selection clipboard
     notify-send -u low "LHOST $current_ip copied to clipboard"

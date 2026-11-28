@@ -28,6 +28,7 @@ WARNING_COLOR="#bf616a"
 # Load configuration
 load_config() {
     if [[ -f "$CONFIG_FILE" ]]; then
+        # shellcheck source=/dev/null  # user config, path set at runtime
         source "$CONFIG_FILE"
     else
         # Create default config
@@ -65,17 +66,22 @@ init_timer() {
 }
 
 start_timer() {
-    local current_time=$(get_current_time)
-    local state=$(cat "$STATE_FILE" 2>/dev/null || echo "stopped")
+    local current_time
+    current_time=$(get_current_time)
+    local state
+    state=$(cat "$STATE_FILE" 2>/dev/null || echo "stopped")
     
     if [[ "$state" == "stopped" ]]; then
         echo "$current_time" > "$TIMER_FILE"
         echo "0" > "${TIMER_FILE}_elapsed"
         play_sound
     elif [[ "$state" == "paused" ]]; then
-        local pause_elapsed=$(cat "${TIMER_FILE}_elapsed" 2>/dev/null || echo "0")
-        local pause_start=$(cat "${TIMER_FILE}_pause_start" 2>/dev/null || echo "$current_time")
-        local pause_duration=$((current_time - pause_start))
+        local pause_elapsed
+        pause_elapsed=$(cat "${TIMER_FILE}_elapsed" 2>/dev/null || echo "0")
+        local pause_start
+        pause_start=$(cat "${TIMER_FILE}_pause_start" 2>/dev/null || echo "$current_time")
+        local pause_duration
+        pause_duration=$((current_time - pause_start))
         
         # Auto-reset if paused for too long
         if [[ $pause_duration -gt $AUTO_RESET_THRESHOLD ]]; then
@@ -84,7 +90,8 @@ start_timer() {
             echo "0" > "${TIMER_FILE}_elapsed"
             notify-send "Study Timer" "Timer reset due to long pause (${pause_duration}s)" 2>/dev/null || true
         else
-            local new_start_time=$((current_time - pause_elapsed))
+            local new_start_time
+            new_start_time=$((current_time - pause_elapsed))
             echo "$new_start_time" > "$TIMER_FILE"
             rm -f "${TIMER_FILE}_pause_start"
         fi
@@ -95,9 +102,12 @@ start_timer() {
 }
 
 pause_timer() {
-    local current_time=$(get_current_time)
-    local start_time=$(cat "$TIMER_FILE" 2>/dev/null || echo "$current_time")
-    local elapsed=$((current_time - start_time))
+    local current_time
+    current_time=$(get_current_time)
+    local start_time
+    start_time=$(cat "$TIMER_FILE" 2>/dev/null || echo "$current_time")
+    local elapsed
+    elapsed=$((current_time - start_time))
     
     echo "$elapsed" > "${TIMER_FILE}_elapsed"
     echo "$current_time" > "${TIMER_FILE}_pause_start"
@@ -114,13 +124,16 @@ reset_timer() {
 }
 
 get_status() {
-    local current_time=$(get_current_time)
-    local state=$(cat "$STATE_FILE" 2>/dev/null || echo "stopped")
+    local current_time
+    current_time=$(get_current_time)
+    local state
+    state=$(cat "$STATE_FILE" 2>/dev/null || echo "stopped")
     local elapsed=0
     
     case "$state" in
         "running")
-            local start_time=$(cat "$TIMER_FILE" 2>/dev/null || echo "$current_time")
+            local start_time
+            start_time=$(cat "$TIMER_FILE" 2>/dev/null || echo "$current_time")
             elapsed=$((current_time - start_time))
             ;;
         "paused")
@@ -131,7 +144,8 @@ get_status() {
             ;;
     esac
     
-    local remaining=$((DURATION - elapsed))
+    local remaining
+    remaining=$((DURATION - elapsed))
     
     # Handle timer completion
     if [[ $remaining -le 0 ]]; then
@@ -154,9 +168,12 @@ get_status() {
     fi
     
     # Format time display
-    local minutes=$((remaining / 60))
-    local seconds=$((remaining % 60))
-    local time_display=$(printf "%02d:%02d" $minutes $seconds)
+    local minutes
+    minutes=$((remaining / 60))
+    local seconds
+    seconds=$((remaining % 60))
+    local time_display
+    time_display=$(printf "%02d:%02d" $minutes $seconds)
     
     # Choose icon and color
     local icon=""
@@ -177,8 +194,10 @@ get_status() {
             icon="$PLAY_ICON"
             color="$PAUSED_COLOR"
             # Check if pause is getting long
-            local pause_start=$(cat "${TIMER_FILE}_pause_start" 2>/dev/null || echo "$current_time")
-            local pause_duration=$((current_time - pause_start))
+            local pause_start
+            pause_start=$(cat "${TIMER_FILE}_pause_start" 2>/dev/null || echo "$current_time")
+            local pause_duration
+            pause_duration=$((current_time - pause_start))
             if [[ $pause_duration -gt 300 ]]; then  # 5 minutes
                 prefix="x"
             fi
@@ -201,7 +220,8 @@ get_status() {
 }
 
 toggle_timer() {
-    local state=$(cat "$STATE_FILE" 2>/dev/null || echo "stopped")
+    local state
+    state=$(cat "$STATE_FILE" 2>/dev/null || echo "stopped")
     
     case "$state" in
         "running")

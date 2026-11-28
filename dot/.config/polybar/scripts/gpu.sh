@@ -18,7 +18,9 @@ IFS=', ' read -r util temp < <(nvidia-smi --query-gpu=utilization.gpu,temperatur
 blocks=(▁ ▂ ▃ ▄ ▅ ▆ ▇ █); b=${blocks[$(( util * 7 / 100 ))]}
 gcol="#6f7178"; (( util >= 38 )) && gcol="#b0ada7"; (( util >= 63 )) && gcol="#f2efe9"
 LBL="$LBL %{F$gcol}$b%{F-}"
+# shellcheck disable=SC2034  # used by the commented-out output variants below
 col="#b0ada7"
+# shellcheck disable=SC2034
 (( util >= WARN || temp >= 75 )) && col="#f2efe9"
 if (( util >= 90 || temp >= 85 )); then   # alarm: inverted (monochrome palette)
     printf '%s %%{B#e6e3dd}%%{F#111214} %2d%% %s° %%{F-}%%{B-}\n' "$LBL" "$util" "$temp"; exit 0

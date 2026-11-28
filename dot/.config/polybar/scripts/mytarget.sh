@@ -16,8 +16,10 @@ setg_zshrc() {
 
   local var_name="${1,,}"  # Convert to lowercase
   local var_value="$2"
-  local zshrc_actual=$(readlink -f "$ZSHRC_FILE")
-  local temp_file=$(mktemp)
+  local zshrc_actual
+  zshrc_actual=$(readlink -f "$ZSHRC_FILE")
+  local temp_file
+  temp_file=$(mktemp)
   local var_exists=0
   
   # Update variable if it exists, otherwise keep line as is
@@ -55,8 +57,10 @@ unsetg_zshrc() {
   fi
 
   local var_name="${1,,}"  # Convert to lowercase
-  local zshrc_actual=$(readlink -f "$ZSHRC_FILE")
-  local temp_file=$(mktemp)
+  local zshrc_actual
+  zshrc_actual=$(readlink -f "$ZSHRC_FILE")
+  local temp_file
+  temp_file=$(mktemp)
   
   # Keep all lines except the one with our variable
   while IFS= read -r line; do

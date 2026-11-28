@@ -42,6 +42,7 @@ grub-mkstandalone -O x86_64-efi -o "$WORK/esp/EFI/BOOT/BOOTX64.EFI" \
   "boot/grub/grub.cfg=$WORK/grub.cfg" "boot/grub/themes/bspwn=$THEME"
 
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$WORK/vars.fd"
+# shellcheck disable=SC2054  # commas belong to qemu option values
 QEMU=(qemu-system-x86_64 -m 512 -machine q35 -no-reboot
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd
   -drive if=pflash,format=raw,file="$WORK/vars.fd"

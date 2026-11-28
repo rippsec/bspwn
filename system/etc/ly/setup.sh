@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck disable=SC1090  # sources profiles and session scripts chosen at runtime
 # Shell environment setup after login
 # Copyright (C) 2015-2016 Pier Luigi Fiorini <pierluigi.fiorini@gmail.com>
 
@@ -14,6 +15,7 @@
 case $SHELL in
 */bash)
     [ -z "$BASH" ] && exec $SHELL "$0" "$@"
+    # shellcheck disable=SC3040  # only reached in bash (re-exec'd above)
     set +o posix
     [ -f "/etc"/profile ] && . "/etc"/profile
     if [ -f "$HOME"/.bash_profile ]; then
@@ -80,8 +82,8 @@ if [ "$XDG_SESSION_TYPE" = "x11" ]; then
     export ALTUSERXSESSION="$HOME"/.Xsession
 
     if [ -d "$xsessionddir" ]; then
-        for i in $(ls "$xsessionddir"); do
-            script="$xsessionddir/$i"
+        for script in "$xsessionddir"/*; do
+            i=${script##*/}
             echo "Loading X session script $script"
             if [ -r "$script" ] && [ -f "$script" ] && expr "$i" : '^[[:alnum:]_-]\+$' > /dev/null; then
                 . "$script"
