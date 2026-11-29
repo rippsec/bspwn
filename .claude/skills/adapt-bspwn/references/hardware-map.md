@@ -32,6 +32,7 @@ Everything below is a place where that shows. **Find your value first, then chan
 - The lid is ignored by a logind inhibitor, which needs systemd-logind and a polkit rule allowing the active session to inhibit (default on Debian/Ubuntu/Fedora/Arch desktops).
 - **Compositor**: `PICOM=0` in `power.conf` (shipped) keeps picom off; `PICOM=1` runs it on AC only (fade only, `picom/animations.conf`, GLX backend on Intel).
   Apply with `scripts/power-mode.sh auto --force`. Slow GPU: try `backend = "xrender"` or `PICOM=0`.
+- **KDE Connect**: `KDECONNECT=0` in `power.conf` (shipped) keeps `kdeconnectd` off; `1` runs it on AC only.
 - The **battery guard** (`GUARD_*` in `power.conf`) exists because on the original ThinkPad the hand-over from a drained external battery to the internal one
   has cut the power (the internal battery itself works). On a laptop with one healthy battery, Linux's own
   low-battery action already works; keep the guard (it is harmless) or set `GUARD_ENABLED=0`. `GUARD_ACTION=hibernate` only if hibernation with resume is configured.

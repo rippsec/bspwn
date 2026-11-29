@@ -58,7 +58,7 @@ pkill -f xfce4-notifyd || true  # Ensure dunst is used instead of xfce4-notifyd
 
 # Define processes (use quotes for commands with arguments)
 process_list=(
-  "kdeconnectd"
+  # kdeconnectd: started by scripts/power-mode.sh on AC, unless KDECONNECT=0 in power.conf
   "lxpolkit"
   "xfce4-clipman"
   "nm-applet"

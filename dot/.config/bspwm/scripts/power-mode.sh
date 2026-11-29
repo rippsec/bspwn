@@ -17,6 +17,9 @@ CONKY=${CONKY:-1}
 # power.conf PICOM=0 turns the compositor off on this machine (AC and battery); default 1 = picom on AC only
 PICOM=$(sed -n 's/^PICOM=\([01]\).*/\1/p' "$HOME/.config/bspwm/power.conf" 2>/dev/null | tail -1)
 PICOM=${PICOM:-1}
+# power.conf KDECONNECT=0 keeps kdeconnectd off; default 1 = on AC only
+KDECONNECT=$(sed -n 's/^KDECONNECT=\([01]\).*/\1/p' "$HOME/.config/bspwm/power.conf" 2>/dev/null | tail -1)
+KDECONNECT=${KDECONNECT:-1}
 
 mode=${1:-auto}
 if [[ $mode == auto ]]; then
@@ -46,7 +49,11 @@ else
     pkill -x picom
   fi
   [[ $CONKY == 1 ]] && { pgrep -x conky >/dev/null || setsid conky -q -c "$HOME/.config/conky/hud.conf" >/dev/null 2>&1 & }
-  pgrep -x kdeconnectd >/dev/null || { setsid kdeconnectd >/dev/null 2>&1 & }
+  if [[ $KDECONNECT == 1 ]]; then
+    pgrep -x kdeconnectd >/dev/null || { setsid kdeconnectd >/dev/null 2>&1 & }
+  else
+    pkill -x kdeconnectd
+  fi
   printf 'ac\n' > "$STATE"
   [[ $2 != --force ]] && notify-send -u low "Full power" "AC connected: picom, conky and kdeconnect started" 2>/dev/null
 fi
