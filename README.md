@@ -371,6 +371,9 @@ I2C-HID touchpad, Dell keyboard backlight). What differs from the ThinkPad on `m
 - **Resume hook** (`system-sleep/bspwn-cpufreq`, from `main`): installed here too. With `intel_pstate` (active) it
   switches `performance` → `powersave` → `performance` after resume, harmless if the clock was fine.
   Undo: `sudo rm /usr/lib/systemd/system-sleep/bspwn-cpufreq`.
+- **Sound after a remote session**: an xrdp session of the same user shares PipeWire and leaves `xrdp-sink` as the
+  default output. On a local bspwm login `audio-wakeup.sh` switches the default sink/source back to the built-in card
+  and moves running streams. By hand: `pactl set-default-sink alsa_output.pci-0000_00_1f.3.analog-stereo`.
 - **Touchpad**: `touchpad.sh` also finds the Dell pad and resets it by rebinding `i2c_hid_acpi`.
 - **Conky HUD**: GPU section, CPU/NVMe/RAM temperatures and both Dell fans (`dell_smm`), one battery.
 - **Notifications never show over the lock screen**: `xlock` pauses every running dunst on the bus it actually

@@ -26,6 +26,21 @@ pactl list sinks > /dev/null 2>&1
 # Set volume to current level on default sink (wakes it up)
 pactl set-sink-volume @DEFAULT_SINK@ +0% 2>/dev/null
 
+# A remote desktop (xrdp) session of the same user shares this PipeWire and makes its
+# xrdp-sink/xrdp-source the default, so a local login would play everything to the remote
+# session. On a local login switch back to the built-in card and move running streams.
+if [[ $(pactl get-default-sink 2>/dev/null) == xrdp-* ]]; then
+    LOCAL_SINK=$(pactl list short sinks 2>/dev/null | awk '$2 ~ /^alsa_output\.pci-0000_00_1f\.3/ {print $2; exit}')
+    LOCAL_SOURCE=$(pactl list short sources 2>/dev/null | awk '$2 ~ /^alsa_input\.pci-0000_00_1f\.3/ {print $2; exit}')
+    if [ -n "$LOCAL_SINK" ]; then
+        pactl set-default-sink "$LOCAL_SINK"
+        for i in $(pactl list short sink-inputs 2>/dev/null | awk '{print $1}'); do
+            pactl move-sink-input "$i" "$LOCAL_SINK" 2>/dev/null
+        done
+    fi
+    [ -n "$LOCAL_SOURCE" ] && pactl set-default-source "$LOCAL_SOURCE"
+fi
+
 # Ensure default sink is properly set
 DEFAULT_SINK=$(pactl get-default-sink 2>/dev/null)
 if [ -n "$DEFAULT_SINK" ]; then
