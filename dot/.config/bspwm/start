@@ -67,7 +67,7 @@ process_list=(
   #"lxde-settings-daemon"
   "xsettingsd"
   # xss-lock (lock when the screen blanks and before suspend): started below by scripts/idle-lock.sh, which restarts it if it dies
-  "conky -q -c $HOME/.config/conky/hud.conf"
+  # conky: started by scripts/power-mode.sh (via mode.sh apply), AC only and only with CONKY=1 in the mode profile
   "xfce4-notes"
   # picom: started by scripts/power-mode.sh (via mode.sh apply): AC only, and not at all with PICOM=0 in power.conf
   "xbindkeys"
@@ -82,6 +82,9 @@ fi
 
 # Wake up audio system to ensure volume controls work immediately
 $HOME/.config/bspwm/scripts/audio-wakeup.sh &
+
+# Stop any running conky here; power-mode.sh starts a fresh one if the profile wants it (no flash at login when CONKY=0)
+pkill -x conky || true
 
 # Restart each process
 for process in "${process_list[@]}"; do
