@@ -210,7 +210,7 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 
 ![Three tiled windows: terminals and a tmux session](screenshots/tiling.png)
 
-1. **Open windows.** The first window fills the screen. The second splits it in two, the third splits one of those, and so on. Gaps are 8 px. Each window has a thin frame (lighter on the focused window) with an 8 px inner gap inside it.
+1. **Open windows.** The first window fills the screen. The second splits it in two, the third splits one of those, and so on. Gaps are 8 px. Each window has a thin frame (lighter on the focused window) with a 15 px inner gap inside it.
 2. **Move around.** `Super+h/j/k/l` moves the focus left / down / up / right (like vim). `Super+Shift+h/j/k/l` swaps the window with its neighbour.
 3. **Resize.** `Super+Alt+h/j/k/l` grows the window towards that side, `Super+Alt+Shift+h/j/k/l` shrinks it. Or drag with `Super+right-button`.
 4. **Choose where the next window goes (preselect).** `Super+Ctrl+h/j/k/l` marks a side, `Super+Ctrl+3` sets the split ratio to 0.3, `Super+Ctrl+Space` cancels.
@@ -518,7 +518,7 @@ Each mode is a profile: `dot/.config/bspwm/modes/<mode>.conf` (theme names, icon
 > | `PANEL` | `polybar` or `tint2` |
 > | `FLOATING` | `1` = new windows float, `0` = tiling |
 > | `GAP` | space between windows, in px |
-> | `BORDER`, `DOUBLE_BORDER`, `BORDER_GAP_COLOR` | window frame: `BORDER=9` with `DOUBLE_BORDER=1` = 1 px line + 8 px inner gap |
+> | `BORDER`, `DOUBLE_BORDER`, `BORDER_GAP_COLOR` | window frame: `BORDER=16` with `DOUBLE_BORDER=1` = 1 px line + 15 px inner gap |
 > | `FOCUSED_COLOR`, `ACTIVE_COLOR`, `NORMAL_COLOR` | frame line colours (focused / other windows) |
 > | `GTK_THEME_NAME`, `ICON_THEME`, `CURSOR_THEME`, `UI_FONT`, `COLOR_SCHEME` | look of the apps (`themer` writes these) |
 > | `WALLPAPER` | background image |
@@ -678,7 +678,7 @@ Find a window's class with `xprop WM_CLASS` and click the window.
 
 `GAP=` and `BORDER=` in `modes/cockpit.conf` (plus `TOP_PAD=` so windows do not hide under the bar); the colours are in the same file. Apply with `mode.sh apply`.
 
-**Double border (line + inner gap).** With `DOUBLE_BORDER=1` the border is split in two bands: a 1 px line in the border colour and, inside it, `BORDER - 1` px in `BORDER_GAP_COLOR` (the terminal background), which reads as padding around every window. Cockpit uses `BORDER=9`: 1 px line + 8 px gap. bspwm itself can only paint one colour, so `scripts/double-border.py` (started by `mode.sh`, needs `python3-xlib`) sets a two-band border pixmap after each bspwm event. It costs no CPU while idle: it waits on `bspc subscribe`, reads the windows from `_NET_CLIENT_LIST` instead of running `bspc`, repaints at once on the first event and once more after a burst (30 ms quiet). bspwm's own border colours are set to the gap colour, so switching windows never flashes a bright band. For a plain border set `DOUBLE_BORDER=0` and `BORDER=1`.
+**Double border (line + inner gap).** With `DOUBLE_BORDER=1` the border is split in two bands: a 1 px line in the border colour and, inside it, `BORDER - 1` px in `BORDER_GAP_COLOR` (the terminal background), which reads as padding around every window. Cockpit uses `BORDER=16`: 1 px line + 15 px gap. bspwm itself can only paint one colour, so `scripts/double-border.py` (started by `mode.sh`, needs `python3-xlib`) sets a two-band border pixmap after each bspwm event. It costs no CPU while idle: it waits on `bspc subscribe`, reads the windows from `_NET_CLIENT_LIST` instead of running `bspc`, repaints at once on the first event and once more after a burst (30 ms quiet). bspwm's own border colours are set to the gap colour, so switching windows never flashes a bright band. For a plain border set `DOUBLE_BORDER=0` and `BORDER=1`.
 
 ### Change the bar height
 
