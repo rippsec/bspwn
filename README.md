@@ -362,7 +362,7 @@ it as your own work. [NOTICE.md](NOTICE.md) has the details, the authorship reco
 This branch runs the same desktop on a Dell Precision 7780 (panel driven at 1600x900, one battery,
 I2C-HID touchpad, Dell keyboard backlight). What differs from the ThinkPad on `main`:
 
-- **Compositor**: `PICOM=1` in `bspwm/power.conf` (picom on AC, off on battery). The ThinkPad runs without it.
+- **Compositor**: `PICOM=0` in `bspwm/power.conf` (picom off, as on the ThinkPad). `PICOM=1` runs it on AC only.
 - **Lock screen**: same as `main` (static BSOD `xlock`, `idle-lock.sh` supervisor with `xss-lock --transfer-sleep-lock`).
   `IDLE_LOCK` / `IDLE_SCREEN_OFF` are read from `power.conf` by `idle-lock.sh`.
 - **Battery guard**: one healthy battery whose % gauge is reliable, so the voltage trigger and the
