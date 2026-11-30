@@ -255,7 +255,7 @@ Keys are read by **sxhkd** from `dot/.config/sxhkd/sxhkdrc`. **Super** is the Wi
 
 | Keys | Action |
 | --- | --- |
-| `super+Return` | Terminal attached to the tmux session (created if missing) |
+| `super+Return` | Terminal attached to the main tmux session, named after the machine (created if missing) |
 | `super+shift+Return` | Plain terminal, no tmux |
 | `super+d` | App menu (jgmenu) |
 | `super+r` | Full-screen launcher (rofi); press again to close |
@@ -384,7 +384,7 @@ tmux keeps terminals alive: windows and panes live inside a *server* that keeps 
 ![tmux structure](diagrams/tmux.svg)
 
 - **Two ways to press keys.** Most useful commands work with just **Alt** (no prefix). The classic way is the **prefix `Ctrl+b`**, release, then a key. Both are listed below.
-- The status bar is at the **top**. Windows are numbered from 1. The session name is on the left and the clock on the right, both on `#3c3f42`; the pane size uses `#383a3d`. Their text is `#e6e3dd`. The window list has no background of its own and sits on the bar colour: other windows are grey text, the current window is red text in brackets (`[1:name]`) in a terminal with true colour, and reverse video with a `+` after its name on a text console (tty, 8 colours). tmux picks this per attached terminal. A window with new output shows its name in light amber (`#f9d49e`), one with a bell in orange; a zoomed pane gets a `^`, a plain character that reads the same in a GUI and on a tty. True colour is only enabled for GUI terminals, so a tty gets the 8 basic colours instead of codes it cannot show. The blocks touch each other, with no gaps or `|` separators.
+- The status bar is at the **top**. Windows are numbered from 1. The session name is on the left, in brackets and in the terminal's green (`[NAME]`); `Super+Return` names the main session after the machine (pretty hostname, else `hostname`, via `scripts/tmux-main.sh`). The clock is on the right on `#3c3f42` and the pane size on `#383a3d`, with `#e6e3dd` text. The window list has no background of its own and sits on the bar colour: other windows are grey text, the current window is red text in brackets (`[1:name]`) in a terminal with true colour, and reverse video with a `+` after its name on a text console (tty, 8 colours). tmux picks this per attached terminal. A window with new output shows its name in light amber (`#f9d49e`), one with a bell in orange; a zoomed pane gets a `^`, a plain character that reads the same in a GUI and on a tty. True colour is only enabled for GUI terminals, so a tty gets the 8 basic colours instead of codes it cannot show. The blocks touch each other, with no gaps or `|` separators.
 - Copy mode uses **vim keys**; selecting with the mouse copies to the system clipboard (`xclip`) when you release. Mouse mode is **on by default** (`Alt+m` toggles it; hold Shift to select text natively).
 - Reload the config with `Alt+r` after editing `~/.tmux.conf`.
 

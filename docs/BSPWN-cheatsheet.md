@@ -6,7 +6,7 @@
 
 | Keys | Action |
 | --- | --- |
-| `Super+Return` | Terminal attached to the tmux session |
+| `Super+Return` | Terminal attached to the main tmux session, named after the machine |
 | `Super+shift+Return` | Plain terminal, no tmux |
 | `Super+d` | App menu |
 | `Super+r` | Full-screen launcher |

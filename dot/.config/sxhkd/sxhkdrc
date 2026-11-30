@@ -33,9 +33,9 @@ super + C
 super + Return
 # uxterm
 # uxterm -e "tmux attach-session -t uxterm || tmux new-session -s uxterm"
-  alacritty -e bash -c "tmux attach-session -t 0 || tmux new-session -s 0"
-# kitty -e bash -c "tmux attach-session -t 0 || tmux new-session -s 0"
-# ghostty -e bash -c "tmux attach-session -t 0 || tmux new-session -s 0"
+  alacritty -e ~/.config/bspwm/scripts/tmux-main.sh
+# kitty -e ~/.config/bspwm/scripts/tmux-main.sh
+# ghostty -e ~/.config/bspwm/scripts/tmux-main.sh
 
 # plain terminal
 super + shift + Return

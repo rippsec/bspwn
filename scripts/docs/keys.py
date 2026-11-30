@@ -10,7 +10,7 @@ Keys are written the way sxhkd reads them: Super is `super`, a capital letter in
 # (section, [ (keys, what it does) ... ])  ---- sxhkd (the desktop). "super" = the Windows key.
 SXHKD = [
  ("Apps and menus", [
-  ("super+Return", "Terminal attached to the tmux session (created if missing)"),
+  ("super+Return", "Terminal attached to the main tmux session, named after the machine (created if missing)"),
   ("super+shift+Return", "Plain terminal, no tmux"),
   ("super+d", "App menu (jgmenu)"),
   ("super+r", "Full-screen launcher (rofi); press again to close"),
