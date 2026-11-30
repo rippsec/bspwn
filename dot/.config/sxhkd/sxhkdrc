@@ -31,10 +31,17 @@ super + C
 
 # terminal emulator with tmux session
 super + Return
-# uxterm
+
+# Uxterm
 # uxterm -e "tmux attach-session -t uxterm || tmux new-session -s uxterm"
-  alacritty -e bash -c "tmux attach-session -t 0 || tmux new-session -s 0"
+
+# Alacritty
+  alacritty -e bash -c "tmux attach-session -t `hostname` || tmux new-session -s `hostname`"
+
+# Kitty
 # kitty -e bash -c "tmux attach-session -t 0 || tmux new-session -s 0"
+
+# Ghostty
 # ghostty -e bash -c "tmux attach-session -t 0 || tmux new-session -s 0"
 
 # plain terminal
