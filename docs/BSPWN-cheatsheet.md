@@ -193,7 +193,7 @@
 | `Ctrl+F` | Fuzzy-find any file and paste its path |
 | `Tab / Shift+Tab` | Cycle the completion menu forward / back |
 | `Left / Right` | Move the text cursor; Right |
-| `Ctrl+R` | Search the history backward, inline |
+| `Ctrl+R` | fzf history list: type to fuzzy-search the whole history, Enter pastes the command |
 | `Ctrl+Left / Right` | Jump a word |
 | `Ctrl+Delete` | Delete the next word |
 | `PageUp / PageDown` | Start / end of history |

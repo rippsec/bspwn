@@ -1,4 +1,4 @@
-# fzf — Ctrl+F: fuzzy-find any file/dir on the system and paste it on the command line.
+# fzf — Ctrl+F: fuzzy-find any file/dir on the system and paste it on the command line; Ctrl+R: history list.
 # Uses fd (fdfind) instead of find (faster); results stream in, so the list is usable immediately.
 if [[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]] && (( $+commands[fdfind] )); then
     # search from / ; skip virtual / noisy trees so results stay fast and relevant
@@ -12,8 +12,7 @@ if [[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]] && (( $+commands[fdfind
     # key-bindings.zsh binds Ctrl+T / Ctrl+R / Alt+C; add Ctrl+F for the file widget
     bindkey -M emacs '^F' fzf-file-widget
     bindkey -M viins '^F' fzf-file-widget 2>/dev/null
-    # fzf history list on Ctrl+R is DISABLED: Ctrl+R is zsh's own incremental history search.
-    # (To get the fzf list back: bind '^R' to fzf-history-widget instead.)
-    bindkey -M emacs '^R' history-incremental-search-backward
-    bindkey -M viins '^R' history-incremental-search-backward 2>/dev/null
+    # Ctrl+R: fzf history list (fuzzy search over the whole history, Enter pastes the command)
+    bindkey -M emacs '^R' fzf-history-widget
+    bindkey -M viins '^R' fzf-history-widget 2>/dev/null
 fi
