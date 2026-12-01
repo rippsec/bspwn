@@ -1,3 +1,7 @@
+# alacritty. Every option: man 5 alacritty.
+
+# ── Window ──────────────────────────────────────────────────
+
 [env]
 TERM = "xterm-256color"
 
@@ -15,6 +19,8 @@ y = 9
 [scrolling]
 history = 10000
 multiplier = 3
+
+# ── Font ────────────────────────────────────────────────────
 
 [font]
 size = 12
@@ -43,6 +49,8 @@ y = 0
 [font.glyph_offset]
 x = 0
 y = 0
+
+# ── Colours ─────────────────────────────────────────────────
 
 # Cockpit palette (same as kitty/cockpit.conf): muted but distinguishable.
 # Design notes and the checker: see the header of kitty/cockpit.conf, `python3 scripts/palette_check.py`.
@@ -78,6 +86,7 @@ white = "#ebe8e2"
 text = "#ebe8e2"
 background = "#41454a"
 
+# ── Behavior ────────────────────────────────────────────────
 
 [bell]
 animation = "Linear"
@@ -88,9 +97,6 @@ command = "None"
 [selection]
 semantic_escape_chars = ",│`|:\"' ()[]{}<>	"
 save_to_clipboard = true
-
-
-
 
 [cursor]
 blink_interval = 750
@@ -109,6 +115,8 @@ hide_when_typing = false
 bindings = [
     { mouse = "Middle", action = "PasteSelection" },
 ]
+
+# ── Hints & key bindings ────────────────────────────────────
 
 [[hints.enabled]]
 command = "xdg-open"
@@ -142,6 +150,7 @@ bindings = [
     { key = "L", mods = "Control", chars = "\f" },
 ]
 
+# --- Debug ---
 [debug]
 render_timer = false
 persistent_logging = false

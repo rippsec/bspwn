@@ -1,7 +1,8 @@
-# Prompt setup
+# ── Prompt ──────────────────────────────────────────────────
+
 setopt prompt_subst
 
-# Function to shorten path
+# shorten_path: print $PWD with every component but the last cut to one letter (~/a/b/last).
 shorten_path() {
     local path=${PWD/#$HOME/\~}
     local is_absolute=0
@@ -36,53 +37,44 @@ shorten_path() {
     echo "${shortened}"
 }
 
-# Update your update_prompt function
+# update_prompt (precmd): build $PROMPT for the current PROMPT_STYLE (see styles.zsh).
 update_prompt() {
-    # Determine symbol & prompt based on user
     local symbol='@'
     local FGCOLOR='%{%B%F{red}%}'
-    local BGCOLOR='' #'%{%B%K{white}%}'
+    local BGCOLOR=''
     local ENDCOLOR='%{%b%f%k%}'
-    
     local WHITE='%{%B%F{white}%}'
     local BLUE='%{%B%F{blue}%}'
     local RED='%{%B%F{red}%}'
 
-    # ROOT INDICATOR
+    # root: skull symbol on a red background
     if [[ $EUID -eq 0 ]]; then
         symbol='󰚌'
         FGCOLOR='%{%B%F{white}%}'
         BGCOLOR='%{%K{#ff0000}%}'
-        ENDCOLOR='%{%b%f%k%}'
     fi
 
     case $PROMPT_STYLE in
         detailed)
             local REPLY; _ipaddr_cached; local ipaddr=$REPLY
-            #PROMPT="${BGCOLOR}${FGCOLOR}[%n${symbol}$ipaddr:%~]%(#.#.$)${ENDCOLOR} "
             PROMPT="${BGCOLOR}${FGCOLOR}${RED}%n${symbol}$ipaddr${WHITE}:${BLUE}%1~${WHITE}%(#.#.$)${ENDCOLOR} "
             ;;
         ipdir)
             local REPLY; _ipaddr_cached; local ipaddr=$REPLY
-            #PROMPT="${BGCOLOR}${FGCOLOR}[$ipaddr:%~]%(#.#.$)${ENDCOLOR} "
             PROMPT="${BGCOLOR}${RED}$ipaddr${WHITE}:${BLUE}%1~${RED}${WHITE}%(#.#.$)${ENDCOLOR} "
             ;;
         dir)
-            #PROMPT="${BGCOLOR}${FGCOLOR}[%~]%(#.#.$)${ENDCOLOR} "
             PROMPT="${BGCOLOR}%d${WHITE}%(#.#.$)${ENDCOLOR} "
             ;;
         minimal)
-            #PROMPT="${BGCOLOR}${FGCOLOR}%(#.#.$)${ENDCOLOR} "
             PROMPT="${BGCOLOR}${WHITE}%(#.#.$)${ENDCOLOR} "
             ;;
     esac
 }
 
-# Function to get next prompt style in sequence
+# get_next_prompt_style CURRENT forward|reverse: cycle ipdir -> dir -> minimal (+ detailed when enabled).
 get_next_prompt_style() {
-    local current="$1"
-    local direction="$2"
-    
+    local current="$1" direction="$2"
     if [[ "$ENABLE_DETAILED_PROMPT" == true ]]; then
         if [[ "$direction" == "forward" ]]; then
             case "$current" in
@@ -118,7 +110,9 @@ get_next_prompt_style() {
     fi
 }
 
-# Toggle prompt styles forward
+# ── Prompt style keys ───────────────────────────────────────
+
+# Ctrl+P cycles forward, Ctrl+Alt+P backwards.
 toggle_prompt() {
     PROMPT_STYLE=$(get_next_prompt_style "$PROMPT_STYLE" "forward")
     update_prompt
@@ -128,7 +122,6 @@ toggle_prompt() {
 zle -N toggle_prompt
 bindkey '^P' toggle_prompt
 
-# Toggle prompt styles in reverse order
 toggle_prompt_reverse() {
     PROMPT_STYLE=$(get_next_prompt_style "$PROMPT_STYLE" "reverse")
     update_prompt
@@ -138,7 +131,6 @@ toggle_prompt_reverse() {
 zle -N toggle_prompt_reverse
 bindkey '^[^P' toggle_prompt_reverse
 
-# Convenience functions
 enable_detailed_prompt() {
     ENABLE_DETAILED_PROMPT=true
     echo "Detailed prompt enabled. Use Ctrl+P to cycle through all styles."
@@ -154,7 +146,9 @@ disable_detailed_prompt() {
     echo "Detailed prompt disabled. Cycling through: ipdir -> dir -> minimal"
 }
 
-# Transient Prompt
+# ── Transient prompt ────────────────────────────────────────
+
+# After Enter, redraw the finished line with a bare "$ " so scrollback stays clean; Ctrl+D on an empty line exits.
 zle-line-init() {
     emulate -L zsh
     [[ $CONTEXT == start ]] || return 0
@@ -178,6 +172,5 @@ zle-line-init() {
 }
 zle -N zle-line-init
 
-# Final prompt setup
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd update_prompt

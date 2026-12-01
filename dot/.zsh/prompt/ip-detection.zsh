@@ -1,3 +1,5 @@
+# ── IP detection ────────────────────────────────────────────
+
 # IP detection. Sets REPLY (no subshell); get_ipaddr prints it.
 # Priority: custom IP in ~/.current_ip > chosen interface > tun0/tun1/tap0 (VPN)
 # > wlan/ethernet > lo. Only ONE external process (`ip`), the rest is pure zsh.
@@ -47,12 +49,11 @@ _ipaddr_cached() {
     REPLY=$_IP_CACHE
 }
 
-# Function to update the current IP configuration file
+# update_ip_config auto|interface IFACE|custom IP: write the mode to ~/.current_ip (used by setg lhost).
 update_ip_config() {
-    local mode="$1"
-    local value="$2"
+    local mode="$1" value="$2"
     local CURRENT_IP_FILE="$HOME/.current_ip"
-    
+
     case "$mode" in
         auto)
             echo "auto:" > "$CURRENT_IP_FILE"
@@ -80,6 +81,5 @@ update_ip_config() {
             return 1
             ;;
     esac
-    
     return 0
 }

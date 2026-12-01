@@ -1,16 +1,12 @@
-! ==============================================
-!XTerm and UXTerm Configuration (~/.Xresources)
-! ==============================================
+! ~/.Xresources: XTerm and UXTerm (each resource is set for both classes; UXTerm differs in a few values).
 
-! --------------------------
-! System Cursor Theme
-! --------------------------
+! ── Cursor theme ────────────────────────────────────────────
+
 Xcursor.theme:Adwaita
 Xcursor.size:9
 
-! --------------------------
-! General Settings
-! --------------------------
+! ── General ─────────────────────────────────────────────────
+
 XTerm*termName: xterm-256color
 UXTerm*termName: xterm-256color
 XTerm*loginShell: true
@@ -48,9 +44,8 @@ UXTerm*showWinMapped: false
 XTerm*vt100.alternateScroll: true
 UXTerm*vt100.alternateScroll: true
 
-! --------------------------
-! Font Settings
-! --------------------------
+! ── Font ────────────────────────────────────────────────────
+
 XTerm*faceName: BlexMono Nerd Font Mono
 UXTerm*faceName: BlexMono Nerd Font Mono
 XTerm*faceSize: 14
@@ -72,11 +67,8 @@ UXTerm*vt100.scaleHeight: 1.0
 XTerm*boldMode: true
 UXTerm*boldMode: true
 
-! --------------------------
-! Cursor Settings
-! --------------------------
+! ── Pointer & cursor ────────────────────────────────────────
 
-! XTerm*cursorBar: true
 XTerm*pointerShape: box
 UXTerm*pointerShape: box
 XTerm*alwaysHighlight: true
@@ -92,9 +84,8 @@ UXTerm*highlightColor: #2D3F76
 XTerm*cursorBlink: false
 UXTerm*cursorBlink: false
 
-! --------------------------
-! Mouse Settings
-! --------------------------
+! ── Input ───────────────────────────────────────────────────
+
 XTerm*numlock: true
 UXTerm*numlock: true
 XTerm*allowSendEvents: false
@@ -111,15 +102,11 @@ XTerm*backspaceKeyIsErase: true
 UXTerm*backspaceKeyIsErase: true
 XTerm*deleteIsDEL: false
 UXTerm*deleteIsDEL: false
-! XTerm*ttyModes: -ctsxon -vhangup -hup erase ^?
-! UXTerm*ttyModes: -ctsxon -vhangup -hup erase ^?
 XTerm*ttyModes: erase ^?
 UXTerm*ttyModes: erase ^?
 
+! ── Window ──────────────────────────────────────────────────
 
-! --------------------------
-! Window Settings
-! --------------------------
 XTerm*geometry: 123x40
 UXTerm*geometry: 800x160
 XTerm*borderWidth: 0
@@ -159,10 +146,8 @@ UXTerm*keepSelectionProgs: xclipboard,xterm,xwinclip
 XTerm*selectToClipboard: true
 UXTerm*selectToClipboard: true
 
+! ── Colors ──────────────────────────────────────────────────
 
-! --------------------------
-! Appearance Settings for UXTerm and XTerm
-! --------------------------
 XTerm*foreground:  #B3B1AD
 UXTerm*foreground: #B3B1AD
 XTerm*background:  #171717
@@ -218,10 +203,8 @@ UXTerm*borderColor: #0A0E14
 XTerm*printAttributes: 0
 UXTerm*printAttributes: 0
 
+! ── Key bindings ────────────────────────────────────────────
 
-! --------------------------
-! Keyboard Shortcuts (Translations) - FIXED
-! --------------------------
 XTerm*VT100.Translations: #override \n\
     Ctrl Shift <Key>C: copy-selection(CLIPBOARD) \n\
     Ctrl Shift <Key>V: insert-selection(CLIPBOARD) \n\
@@ -260,10 +243,7 @@ UXTerm*VT100.Translations: #override \n\
     Ctrl Shift <Key>0: set-vt-font(d) \n\
     Ctrl Shift <Key>Q: quit()
 
+! ── Sxiv ────────────────────────────────────────────────────
 
 Sxiv.foreground: #000000
 Sxiv.background: #000000
-
-
-
-! Apply changes with: xrdb -merge ~/.Xresources

@@ -1,4 +1,5 @@
-# Completion — compinit runs exactly ONCE per shell.
+# ── Completion ──────────────────────────────────────────────
+# compinit runs exactly ONCE per shell.
 #
 # zsh-autocomplete (live completion menu while typing) is PERMANENTLY DISABLED:
 # completion lists only appear on Tab. Its settings below are kept for reference
@@ -49,7 +50,6 @@ if (( _bspwn_autocomplete )) && [[ -r /usr/share/zsh-autocomplete/zsh-autocomple
     bindkey -M menuselect '^[[D' _ac_cursor_left  '^[OD' _ac_cursor_left
     bindkey -M menuselect '^[[C' _ac_cursor_right '^[OC' _ac_cursor_right
     bindkey -M menuselect '^I' menu-complete '^[[Z' reverse-menu-complete
-    # Shift-Tab in the normal prompt: open menu backwards instead of undo
 fi
 # Shift-Tab in the normal prompt: open the completion menu backwards instead of undo
 bindkey '^[[Z' reverse-menu-complete

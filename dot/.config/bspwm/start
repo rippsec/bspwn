@@ -1,35 +1,25 @@
 #!/bin/bash
+# bspwm autostart (run by bspwmrc on every start and `bspc wm -r`).
 
-# additional settings
+# ── Wallpaper ───────────────────────────────────────────────
+
 # Emblem wallpaper 四 (generated: ~/.bspwn/scripts/wallpaper/gen_emblem.py)
 # alternatives in assets/wallpaper: dragon.jpg (gen_dragon.py), cockpit.jpg (gen_wallpaper.py)
 # Minimal flat wallpaper (centred 四): scripts/wallpaper/gen_minimal.py (mode.sh sets it too, from modes/cockpit.conf)
 feh --no-fehbg --bg-fill "$([[ -f $HOME/.local/share/bspwn/wallpaper.jpg ]] && echo "$HOME/.local/share/bspwn/wallpaper.jpg" || echo "$HOME/.bspwn/assets/wallpaper/bspwn.jpg")" 2>/dev/null || hsetroot -solid "#111214"
-#feh --no-fehbg --bg-fill "$HOME/.bspwn/assets/wallpaper/batascii.jpg"     # ASCII bat: scripts/wallpaper/gen_batascii.py
-#feh --no-fehbg --bg-fill "$HOME/.bspwn/assets/wallpaper/cheatsheet.jpg"   # cheatsheet: scripts/wallpaper/gen_cheatsheet.py
-#feh --no-fehbg --bg-fill "$HOME/.bspwn/assets/wallpaper/emblem.jpg"
-#feh --bg-fill "/usr/share/backgrounds/kali-16x9/black-kali-2025-4-3840x2160.png"
-#feh --bg-fill /usr/share/backgrounds/kali-16x9/kali-layers.png
-#feh --bg-fill /usr/share/backgrounds/kali-16x9/kali-layers.png
+# more generators: gen_batascii.py (ASCII bat), gen_cheatsheet.py (cheatsheet)
 
-### Mouse and TouchPad Settings
-# TrackPoint settings, (keyboard model update)
+# ── Input & display ─────────────────────────────────────────
+
+# TrackPoint speed
 xinput set-prop 'TPPS/2 IBM TrackPoint' 'libinput Accel Speed' -0.7 &
 
 # TouchPad (RMI4/SMBus or legacy PS/2, found by name): speed, tap, scrolling, disable-while-typing
 "$HOME/.config/bspwm/scripts/touchpad.sh" apply &
 
-#syndaemon -i 2.0 -d
+xset -b                 # no beep
+xset r rate 350 25      # keyboard repeat: delay ms, rate Hz
 
-### System Settings
-# Disable beep sound
-xset -b
-
-# Keyboard repeat rate
-xset r rate 350 25
-
-# Enable DPMS (timeouts in seconds)
-# this setting doesn't suspend or shutdowns the system only the display
 # After 5 min idle: lock first, then turn the display off (done by scripts/idle-lock.sh, which watches the idle time).
 # X's own screensaver/DPMS timers are off so they cannot blank the screen before the lock is up. Only the display
 # sleeps; the machine keeps running. IDLE_LOCK (seconds) can be set in the environment of idle-lock.sh.
@@ -37,9 +27,9 @@ xset s off
 xset +dpms
 xset dpms 0 0 0
 
-### Process Management
+# ── Background processes ────────────────────────────────────
 
-# Improved function to restart processes with arguments
+# restart_process CMD [ARGS]: kill every instance of CMD by name, then start it again.
 restart_process() {
   local process_name="$1"
   local cmd="$@"
@@ -52,11 +42,9 @@ restart_process() {
   $cmd &
 }
 
-# In your autostart script, before restarting processes:
-#pkill -f "xss-lock.*slock" || true # Force-kill existing instances
-pkill -f xfce4-notifyd || true  # Ensure dunst is used instead of xfce4-notifyd
+pkill -f xfce4-notifyd || true  # dunst is the notification daemon
 
-# Define processes (use quotes for commands with arguments)
+# one entry per process (quote commands with arguments)
 process_list=(
   # kdeconnectd: started by scripts/power-mode.sh on AC, unless KDECONNECT=0 in power.conf
   "lxpolkit"
@@ -64,7 +52,6 @@ process_list=(
   "nm-applet"
   "dunst"
   "sxhkd"
-  #"lxde-settings-daemon"
   "xsettingsd"
   # xss-lock (lock when the screen blanks and before suspend): started below by scripts/idle-lock.sh, which restarts it if it dies
   # conky: started by scripts/power-mode.sh (via mode.sh apply), AC only and only with CONKY=1 in the mode profile
@@ -80,16 +67,18 @@ if command -v gnome-keyring-daemon &>/dev/null; then
   export GNOME_KEYRING_CONTROL GNOME_KEYRING_PID SSH_AUTH_SOCK
 fi
 
-# Wake up audio system to ensure volume controls work immediately
+# wake the audio system so volume keys work immediately
 $HOME/.config/bspwm/scripts/audio-wakeup.sh &
 
 # Stop any running conky here; power-mode.sh starts a fresh one if the profile wants it (no flash at login when CONKY=0)
 pkill -x conky || true
 
-# Restart each process
 for process in "${process_list[@]}"; do
   restart_process $process
 done
+
+# ── Mode, daemons & helpers ─────────────────────────────────
+
 # Desktop mode (cockpit | undercover): theme, panel, geometry, wallpaper, picom/conky + power profile
 "$HOME/.config/bspwm/scripts/mode.sh" apply &
 setsid "$HOME/.config/bspwm/scripts/power-watch.sh" >/dev/null 2>&1 &
@@ -98,11 +87,7 @@ setsid "$HOME/.config/bspwm/scripts/idle-lock.sh" >/dev/null 2>&1 &
 # Keyboard backlight idle-off and server-mode watcher (single-instance daemons; settings in bspwm/power.conf)
 setsid "$HOME/.config/bspwm/scripts/kbd-backlight.py" >/dev/null 2>&1 &
 setsid "$HOME/.config/bspwm/scripts/servermode.py" daemon >/dev/null 2>&1 &
-# Notes widget: started after the loop because restart_process kills every "conky" by name
-#conky -q -c "$HOME/.config/conky/notes.conf" &
-# click the widget to edit, wheel over it to scroll (kill any old watcher first)
-#pkill -f "conky/notes/notes[.]py watch" || true
-#python3 "$HOME/.config/conky/notes/notes.py" watch &
+
 redshift -x
 redshift -P -O 4500
 
@@ -122,7 +107,6 @@ redshift -P -O 4500
 pkill -x jgmenu || true
 rm -f ~/.jgmenu-lockfile
 jgmenu --hide-on-startup &
-
 
 if pgrep -f "skippy-xd --start-daemon" > /dev/null; then
   pkill -USR1 skippy-xd
