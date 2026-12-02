@@ -6,7 +6,7 @@
  * Colours come from shared/colors.rasi.
  */
 configuration {
-    terminal:            "alacritty";
+    terminal:            "kitty";
     run-shell-command:   "{terminal} -e {cmd}";
     modi:                "drun,run";
     show-icons:          true;

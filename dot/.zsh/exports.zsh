@@ -17,4 +17,4 @@ export PATH="$PATH:$HOME/go/bin:$HOME/.pdtm/go/bin:/usr/local/bin:/opt/pentest/b
 
 
 # default terminal for scripts/launchers that honour $TERMINAL
-export TERMINAL=alacritty
+export TERMINAL=kitty
