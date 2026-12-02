@@ -154,6 +154,15 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 7. **Rotate.** `Super+Shift+r` turns the whole layout 90 degrees.
 8. **Desktops.** `Super+1`..`9`,`0` switch desktop; add `Shift` to carry the focused window along. Use desktops to group work: 1 = main, 2 = browser, 3 = notes, and so on.
 
+## Full area
+
+`Super+Shift+f` (cockpit only) lets the windows use the whole screen while staying tiled: no bar, padding, gaps or borders. A second window splits the screen as usual. Press it again to restore the normal layout.
+
+- Rest the pointer on the top edge and the bar appears above the windows; it hides when the pointer leaves it. `Super+Ctrl+f` keeps it shown until pressed again.
+- It applies to every desktop and survives `Super+Esc`, not a new login. Switching to undercover ends it.
+- With no borders there is no focus frame while it is on, and the top edge does not call the bar over a fullscreen window (`Super+f`).
+- The script is `dot/.config/bspwm/scripts/fullarea.py` (`toggle`, `pin`, `status`); the hover timings are constants at its top.
+
 ## Mouse
 
 - `Super + left-drag` moves a window (it becomes floating while you do), `Super + right-drag` resizes it by the nearest corner.
@@ -164,7 +173,7 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 
 - `Super+r` opens a full-screen **rofi** launcher: type a few letters, `Enter` starts it, `Esc` closes. The Kali logo in the bar does the same.
 - `Super+d` opens the classic **jgmenu** app menu.
-- App shortcuts: terminal `Super+Return`, browsers `Super+Shift+b` (Brave), `Super+Shift+g` (Chromium), `Super+Shift+f` (Firefox).
+- App shortcuts: terminal `Super+Return`, browsers `Super+Shift+b` (Brave), `Super+Shift+g` (Chromium).
 - Bar buttons: terminal (left click = tmux session, right = plain), globe (Brave), folder (Thunar: left = home, right = Downloads).
 
 ## Screenshots

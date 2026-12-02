@@ -11,7 +11,6 @@
 | `Super+d` | App menu |
 | `Super+r` | Full-screen launcher |
 | `Super+shift+g` | Chromium |
-| `Super+shift+f` | Firefox |
 | `Super+shift+b` | Brave browser |
 | `Super+shift+c` | Caido |
 | `Super+n` | Desktop notes: edit |
@@ -56,6 +55,8 @@
 | `Super+t` | Tiled |
 | `Super+shift+t` | Pseudo-tiled |
 | `Super+f` | Fullscreen |
+| `Super+shift+f` | Full area on/off: tiled windows use the whole screen, bar hidden |
+| `Super+ctrl+f` | Full area: keep the bar shown / release it |
 | `Super+s` | Floating |
 | `Super+shift+o` | Float / un-float all windows |
 | `Super+ctrl+x` | Lock the window against closing |
