@@ -1,6 +1,6 @@
 # BSPWN user manual
 
-*Using it, changing it, making it yours.* Built 2026-11-30 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
+*Using it, changing it, making it yours.* Built 2026-12-02 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
 a one-page [cheatsheet](BSPWN-cheatsheet.md) ([PDF](BSPWN-cheatsheet.pdf)) and an [interactive version](interactive.html) you open in a browser to practise the keys.
 
 ## Contents
@@ -491,6 +491,7 @@ Machine-specific things (a language manager's PATH line, a GPU variable) belong 
 - **Ctrl+F** is the most useful key: type a few letters of any file name from anywhere and press Enter to paste the full path. Quote a word (`'name'`) to match it as a whole word.
 - Completion appears only when you press Tab (the as-you-type menu of zsh-autocomplete is disabled); Tab and Shift+Tab cycle through the menu.
 - The prompt can show your LHOST address; the bar's LHOST/RHOST widgets set the same variables (`rhost` is written into `~/.zshrc`).
+- **Prompt styles:** `Ctrl+P` cycles `server -> ipdir -> dir -> minimal` (`Ctrl+Alt+P` goes back); new shells start in `server`. `server` is two lines: user@host (plus `ssh` when remote), the LAN / Tailscale (`ts`) / VPN (`tun`, `tap`, `wg`) IPv4 addresses, the path and git branch, then the time, the last exit code (only if non-zero), its duration (from 2 s), background jobs and the 1-minute load. Docker bridges are not listed. Defined in `dot/.zsh/prompt/server.zsh`; the default style is `PROMPT_STYLE` in `prompt/styles.zsh`.
 
 # 8. Modes: cockpit and undercover
 

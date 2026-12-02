@@ -1,5 +1,5 @@
 # Initialize prompt style
-PROMPT_STYLE=ipdir
+PROMPT_STYLE=server
 
 # Control variable for detailed prompt
 ENABLE_DETAILED_PROMPT=false

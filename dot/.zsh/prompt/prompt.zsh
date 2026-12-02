@@ -57,6 +57,10 @@ update_prompt() {
     fi
 
     case $PROMPT_STYLE in
+        server)
+            # two lines: user@host, IPs, path, git / time, exit code, duration, jobs, load (server.zsh)
+            _srv_build_prompt "$FGCOLOR" "$BGCOLOR"
+            ;;
         detailed)
             local REPLY; _ipaddr_cached; local ipaddr=$REPLY
             #PROMPT="${BGCOLOR}${FGCOLOR}[%n${symbol}$ipaddr:%~]%(#.#.$)${ENDCOLOR} "
@@ -80,41 +84,16 @@ update_prompt() {
 
 # Function to get next prompt style in sequence
 get_next_prompt_style() {
-    local current="$1"
-    local direction="$2"
-    
-    if [[ "$ENABLE_DETAILED_PROMPT" == true ]]; then
-        if [[ "$direction" == "forward" ]]; then
-            case "$current" in
-                detailed) echo "ipdir" ;;
-                ipdir) echo "dir" ;;
-                dir) echo "minimal" ;;
-                *) echo "detailed" ;;
-            esac
-        else
-            case "$current" in
-                minimal) echo "dir" ;;
-                dir) echo "ipdir" ;;
-                ipdir) echo "detailed" ;;
-                *) echo "minimal" ;;
-            esac
-        fi
+    # Cycle order; "detailed" is only included when ENABLE_DETAILED_PROMPT=true.
+    local -a styles=(server ipdir dir minimal)
+    [[ "$ENABLE_DETAILED_PROMPT" == true ]] && styles=(server detailed ipdir dir minimal)
+    local -i i=${styles[(Ie)$1]} n=${#styles}
+    if (( i == 0 )); then
+        [[ "$2" == forward ]] && echo ${styles[1]} || echo ${styles[-1]}
+    elif [[ "$2" == forward ]]; then
+        echo ${styles[i % n + 1]}
     else
-        if [[ "$direction" == "forward" ]]; then
-            case "$current" in
-                ipdir) echo "dir" ;;
-                dir) echo "minimal" ;;
-                detailed) echo "ipdir" ;;
-                *) echo "ipdir" ;;
-            esac
-        else
-            case "$current" in
-                minimal) echo "dir" ;;
-                dir) echo "ipdir" ;;
-                detailed) echo "dir" ;;
-                *) echo "minimal" ;;
-            esac
-        fi
+        echo ${styles[(i + n - 2) % n + 1]}
     fi
 }
 
@@ -151,7 +130,7 @@ disable_detailed_prompt() {
         update_prompt
         zle reset-prompt 2>/dev/null || true
     fi
-    echo "Detailed prompt disabled. Cycling through: ipdir -> dir -> minimal"
+    echo "Detailed prompt disabled. Cycling through: server -> ipdir -> dir -> minimal"
 }
 
 # Transient Prompt
