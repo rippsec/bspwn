@@ -308,7 +308,7 @@ Edit both files together, re-run the checker, and look at it in a real terminal.
 `~/.zshrc` is tiny: it sources `dot/.zsh/init.zsh`, which loads `config/`, `prompt/`, `plugins/`, `aliases/`, `functions/`, `pentest/`, then `exports.zsh` and `theme.zsh` in that fixed order
 (documented in the file). Put machine-specific extras in `~/.zshrc.local` (not in git); a new plugin, alias file or function file is picked up by dropping a `*.zsh` into its folder.
 
-- **Prompt**: `Ctrl+P` cycles the styles `server` (default, two lines: user@host, LAN/Tailscale/VPN IPs, path, git branch, time, exit code, duration, jobs, load) -> `ipdir` -> `dir` -> `minimal`; `Ctrl+Alt+P` goes back (`dot/.zsh/prompt/`).
+- **Prompt**: `Ctrl+P` cycles the styles `server` (default, two lines: `┌─[user@host]─[IP]─[path]` / `└──╼ $`) -> `ipdir` -> `dir` -> `minimal`; `Ctrl+Alt+P` goes back (`dot/.zsh/prompt/`).
 - **`Ctrl+F`** fuzzy-finds any file on the system and pastes it (`dot/.zsh/plugins/fzf.zsh`). Matching is exact and case-insensitive, so `claude` is a plain substring.
   For a whole word, quote it: `'claude'` matches `claude-code` and `/x/claude/y` but not `claudette`. Also `!word` (exclude), `^word`, `word$`, and space = AND.
 - **Completion menu**: opens only on Tab (the as-you-type menu of `zsh-autocomplete` is permanently disabled; its settings are kept, unused, in `dot/.zsh/config/completion.zsh`). Autosuggestions (`zsh-autosuggestions`) show a grey history hint after the cursor; Right arrow or End accepts it. `Ctrl+R` is zsh's own inline history search (fzf's history list on `Ctrl+R` is disabled; fzf stays on `Ctrl+F` for files). Tab / Shift-Tab cycle through the options (Tab next, Shift-Tab previous; Shift-Tab used to be `undo`)

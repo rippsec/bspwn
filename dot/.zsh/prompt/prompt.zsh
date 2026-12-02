@@ -58,7 +58,7 @@ update_prompt() {
 
     case $PROMPT_STYLE in
         server)
-            # two lines: user@host, IPs, path, git / time, exit code, duration, jobs, load (server.zsh)
+            # two lines: user@host, IP, path / $ (server.zsh)
             _srv_build_prompt "$FGCOLOR" "$BGCOLOR"
             ;;
         detailed)
