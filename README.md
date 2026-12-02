@@ -139,7 +139,7 @@ In the **bspwn** login session (`/usr/local/bin/bspwn-session` -> `scripts/sessi
 ### Full area
 
 `super+shift+f` (cockpit only) keeps windows tiled but gives them the whole screen: bar hidden, no padding, gaps or borders. Rest the pointer on the top edge to show the bar above the windows;
-`super+ctrl+f` keeps it shown. Press `super+shift+f` again to restore the layout. The state is not kept across logins. Script: `scripts/fullarea.py` in the bspwm config.
+`super+ctrl+f` keeps it shown, and on an empty desktop it is always shown. Press `super+shift+f` again to restore the layout. The state is not kept across logins. Script: `scripts/fullarea.py` in the bspwm config.
 
 ## Everyday keys
 

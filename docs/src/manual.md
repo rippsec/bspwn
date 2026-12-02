@@ -159,6 +159,7 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 `Super+Shift+f` (cockpit only) lets the windows use the whole screen while staying tiled: no bar, padding, gaps or borders. A second window splits the screen as usual. Press it again to restore the normal layout.
 
 - Rest the pointer on the top edge and the bar appears above the windows; it hides when the pointer leaves it. `Super+Ctrl+f` keeps it shown until pressed again.
+- On a desktop with no windows the bar stays shown.
 - It applies to every desktop and survives `Super+Esc`, not a new login. Switching to undercover ends it.
 - With no borders there is no focus frame while it is on, and the top edge does not call the bar over a fullscreen window (`Super+f`).
 - The script is `dot/.config/bspwm/scripts/fullarea.py` (`toggle`, `pin`, `status`); the hover timings are constants at its top.

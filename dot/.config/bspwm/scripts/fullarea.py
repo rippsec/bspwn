@@ -5,6 +5,7 @@
 
 While on: no top/bottom padding, no gaps, no borders, polybar hidden. Resting the pointer on the
 top edge shows the bar above the windows; it hides again when the pointer leaves it.
+On an empty desktop the bar stays shown.
 
 Usage: fullarea.py toggle    start / stop the mode (stopping restores the mode profile's geometry)
        fullarea.py pin       keep the bar shown / release it (only while the mode is on)
@@ -12,6 +13,7 @@ Usage: fullarea.py toggle    start / stop the mode (stopping restores the mode p
 """
 import os
 import re
+import select
 import signal
 import subprocess
 import sys
@@ -85,6 +87,34 @@ def profile_geometry():
     except OSError:
         pass
     return values["TOP_PAD"], values["BOTTOM_PAD"], values["GAP"], values["BORDER"]
+
+
+def desktop_empty():
+    return not run("bspc", "query", "-N", "-d", "focused", "-n", ".window.!hidden")
+
+
+class Events:
+    """bspwm events that can change whether the focused desktop is empty (no polling)."""
+
+    def __init__(self):
+        self.proc = None
+
+    def wait(self, timeout):
+        """Sleep up to timeout; True if something happened meanwhile."""
+        if self.proc is None or self.proc.poll() is not None:     # first call, or bspwm restarted
+            self.proc = subprocess.Popen(
+                ["bspc", "subscribe", "desktop_focus", "monitor_focus", "node_add", "node_remove",
+                 "node_transfer", "node_swap", "node_flag"],
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        if not select.select([self.proc.stdout], [], [], timeout)[0]:
+            return False
+        if not os.read(self.proc.stdout.fileno(), 65536):         # closed: don't spin
+            time.sleep(timeout)
+        return True
+
+    def close(self):
+        if self.proc:
+            self.proc.terminate()
 
 
 class Bars:
@@ -162,11 +192,12 @@ def daemon():
     set_geometry(0, 0, 0, 0)
     bars.hide()
     shown, edge_since, away_since, checked = False, None, None, 0.0
+    events, empty = Events(), desktop_empty()
     try:
         while not flags["stop"] and current_mode() == "cockpit":
             now = time.monotonic()
             x, y = bars.pointer()
-            if flags["pin"]:
+            if flags["pin"] or empty:
                 if not shown:
                     bars.show()
                     shown = True
@@ -189,6 +220,7 @@ def daemon():
 
             if now - checked >= CHECK:
                 checked = now
+                empty = desktop_empty()
                 if not run("bspc", "query", "-M"):
                     time.sleep(CHECK)           # bspwm restarting
                     continue
@@ -198,8 +230,13 @@ def daemon():
                     bars.raise_()
                 else:
                     bars.hide_stray()
-            time.sleep(TICK)
+            if events.wait(TICK):
+                was_empty, empty = empty, desktop_empty()
+                if was_empty and not empty and not flags["pin"] and y > BAR_ZONE:
+                    bars.hide()                 # don't linger over a window that just appeared
+                    shown, away_since = False, None
     finally:
+        events.close()
         # in another mode, mode.sh has already set that mode's geometry and panel
         if current_mode() == "cockpit":
             set_geometry(*profile_geometry())
