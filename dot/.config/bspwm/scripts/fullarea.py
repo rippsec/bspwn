@@ -6,6 +6,7 @@
 While on: no top/bottom padding, no gaps, no borders, polybar hidden. Resting the pointer on the
 top edge shows the bar above the windows; it hides again when the pointer leaves it.
 On an empty desktop the bar stays shown.
+While the screen is locked nothing is shown or raised, so the bar never covers the lock screen.
 
 Usage: fullarea.py toggle    start / stop the mode (stopping restores the mode profile's geometry)
        fullarea.py pin       keep the bar shown / release it (only while the mode is on)
@@ -52,6 +53,10 @@ def daemon_pid():
             return pid if b"fullarea.py" in f.read() else None
     except (OSError, ValueError):
         return None
+
+
+def locked():
+    return bool(run("pgrep", "-u", str(os.getuid()), "-x", "i3lock"))
 
 
 def monitors():
@@ -147,16 +152,22 @@ class Bars:
             run("polybar-msg", "-p", pid, "cmd", action)
 
     def show(self):
+        """Show the bars above the windows; False (nothing done) while the screen is locked."""
+        if locked():
+            return False
         for name in BARS:
             self.msg(name, "show")
         time.sleep(0.05)
         self.raise_()
+        return True
 
     def hide(self):
         for name in BARS + ("tray",):
             self.msg(name, "hide")
 
     def raise_(self):
+        if locked():
+            return
         found = self.windows()
         for name in BARS:
             for w in found.get(name, []):
@@ -199,15 +210,13 @@ def daemon():
             x, y = bars.pointer()
             if flags["pin"] or empty:
                 if not shown:
-                    bars.show()
-                    shown = True
+                    shown = bars.show()
                 away_since = None
             elif not shown:
                 if y <= 0 and not run("bspc", "query", "-N", "-n", "focused.fullscreen"):
                     edge_since = edge_since or now
                     if now - edge_since >= DWELL:
-                        bars.show()
-                        shown, edge_since = True, None
+                        shown, edge_since = bars.show(), None
                 else:
                     edge_since = None
             elif y <= BAR_ZONE or bars.over_tray(x, y):
