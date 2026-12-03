@@ -24,6 +24,7 @@ RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 PIDFILE = os.path.join(RUNTIME, "bspwn-fullarea.pid")
 MODE_FILE = os.path.expanduser("~/.cache/bspwn-mode")
 PROFILES = os.path.expanduser("~/.config/bspwm/modes")
+POPUPS = ("rofi", "jgmenu", "skippy-xd", "dunst")   # kept above the shown bar
 BARS = ("launcher", "left", "center", "right", "power")   # the "tray" drawer stays under its button
 
 TICK = 0.1          # pointer sampling while on
@@ -172,7 +173,21 @@ class Bars:
         for name in BARS:
             for w in found.get(name, []):
                 w.configure(stack_mode=self.X.Above)
+        for w in self.popups():                 # rofi, menus, notifications stay above the bar
+            w.configure(stack_mode=self.X.Above)
         self.dpy.sync()
+
+    def popups(self):
+        """Mapped launcher / menu / notification windows (POPUPS), bottom to top."""
+        found = []
+        for w in self.root.query_tree().children:
+            try:
+                cls = w.get_wm_class() or ()
+            except (self.error.XError, UnicodeError, TypeError):
+                continue
+            if any(c.lower() in POPUPS for c in cls) and self.mapped(w):
+                found.append(w)
+        return found
 
     def hide_stray(self):
         found = self.windows()

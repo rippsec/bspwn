@@ -160,6 +160,7 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 
 - Rest the pointer on the top edge and the bar appears above the windows; it hides when the pointer leaves it. `Super+Ctrl+f` keeps it shown until pressed again.
 - On a desktop with no windows the bar stays shown.
+- The launcher (rofi), jgmenu, skippy-xd and notifications stay above the shown bar.
 - While the screen is locked the bar is never shown or raised, so it cannot cover the lock screen.
 - It applies to every desktop and survives `Super+Esc`, not a new login. Switching to undercover ends it.
 - With no borders there is no focus frame while it is on, and the top edge does not call the bar over a fullscreen window (`Super+f`).
