@@ -137,6 +137,11 @@ Cockpit windows have a **double border**: a 1 px line (`#808080` focused, `#5557
 In the **bspwn** login session (`/usr/local/bin/bspwn-session` -> `scripts/session.sh`) undercover swaps bspwm for **xfwm4** (`WM=xfwm4`), so windows get real Windows-10 frames; the switch keeps all windows open and bspwm puts them back on their desktops on return. In the plain **bspwm** session undercover only floats the windows.
 `super+ctrl+e` switches to undercover, minimises every window and opens an OnlyOffice spreadsheet maximised on top (`scripts/boss.sh`).
 
+### Full area
+
+`super+shift+f` (cockpit only) keeps windows tiled but gives them the whole screen: bar hidden, no padding, gaps or borders. Rest the pointer on the top edge to show the bar above the windows;
+`super+ctrl+f` keeps it shown, and on an empty desktop it is always shown. While the screen is locked it never shows or raises the bar. Press `super+shift+f` again to restore the layout. The state is not kept across logins. Script: `scripts/fullarea.py` in the bspwm config.
+
 ## Everyday keys
 
 | Keys | Action |
@@ -145,6 +150,7 @@ In the **bspwn** login session (`/usr/local/bin/bspwn-session` -> `scripts/sessi
 | `super+d` / `super+r` | app menu (jgmenu) / launcher (rofi) |
 | `super+Tab`, `alt+Tab` | window overview / switcher (skippy-xd) |
 | `super+ctrl+u` | toggle cockpit / undercover mode |
+| `super+shift+f` / `super+ctrl+f` | full area on/off / keep its bar shown |
 | `super+ctrl+e` | undercover + minimise everything + OnlyOffice spreadsheet on top |
 | `super+ctrl+s` | **toggle server mode** |
 | `super+x` | lock the screen (it also locks by itself after 5 min idle, turning the screen off once the lock is up, and before suspend) |

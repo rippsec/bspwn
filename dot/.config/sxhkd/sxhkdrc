@@ -17,8 +17,13 @@ super + G
   chromium --disable-gpu --disable-accelerated-2d-canvas --disable-accelerated-video-decode --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=VizDisplayCompositor --disable-gcm-client --enable-unsafe-swiftshader --disable-webrtc
 
 # firefox
+# full area: tiled windows use the whole screen, bar hidden (hover the top edge to see it)
 super + F
-  firefox-esr --no-remote
+  "$HOME/.config/bspwm/scripts/fullarea.py" toggle
+
+# full area: keep the bar shown / release it
+super + ctrl + f
+  "$HOME/.config/bspwm/scripts/fullarea.py" pin
 
 # brave
 super + B
