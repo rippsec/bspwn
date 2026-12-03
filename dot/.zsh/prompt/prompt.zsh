@@ -58,8 +58,8 @@ update_prompt() {
 
     case $PROMPT_STYLE in
         server)
-            # two lines: user@host, IP, path / $ (server.zsh)
-            _srv_build_prompt "$FGCOLOR" "$BGCOLOR"
+            # two lines, Parrot style (server.zsh)
+            _srv_build_prompt
             ;;
         detailed)
             local REPLY; _ipaddr_cached; local ipaddr=$REPLY
@@ -148,7 +148,12 @@ zle-line-init() {
     done
 
     local saved_prompt=$PROMPT
-    PROMPT="%(#.#.$) "
+    if [[ $PROMPT_STYLE == server ]]; then
+        local d=${PWD/#$HOME/\~}
+        PROMPT="%{%B%F{blue}%}${d//\%/%%}%{%b%f%} %(#.#.$) "
+    else
+        PROMPT="%(#.#.$) "
+    fi
     zle .reset-prompt
     PROMPT=$saved_prompt
 

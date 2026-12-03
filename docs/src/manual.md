@@ -238,7 +238,7 @@ Machine-specific things (a language manager's PATH line, a GPU variable) belong 
 - **Ctrl+F** is the most useful key: type a few letters of any file name from anywhere and press Enter to paste the full path. Quote a word (`'name'`) to match it as a whole word.
 - Completion appears only when you press Tab (the as-you-type menu of zsh-autocomplete is disabled); Tab and Shift+Tab cycle through the menu.
 - The prompt can show your LHOST address; the bar's LHOST/RHOST widgets set the same variables (`rhost` is written into `~/.zshrc`).
-- **Prompt styles:** `Ctrl+P` cycles `server -> ipdir -> dir -> minimal` (`Ctrl+Alt+P` goes back); new shells start in `server`. `server` is two lines, like Parrot: `┌─[user@host]─[IP]─[path]` and `└──╼ $`; the IP is the same one `ipdir` shows. Defined in `dot/.zsh/prompt/server.zsh`; the default style is `PROMPT_STYLE` in `prompt/styles.zsh`.
+- **Prompt styles:** `Ctrl+P` cycles `server -> ipdir -> dir -> minimal` (`Ctrl+Alt+P` goes back); new shells start in `server`. `server` is two lines, Parrot style: `┌─[user@host]─[IP]─[git branch]─[venv]─[jobs]─[✗ exit code]─[~/full/path]` and `└──╼ $` (branch, venv, jobs and exit code only when there is something to show; `(solo lectura)` on a read-only directory). Colours: red frame, green user, cyan host, yellow IP, magenta branch, blue path; root is red with a skull. The IP is the same one `ipdir` shows. After Enter the line is redrawn as `path $`. Defined in `dot/.zsh/prompt/server.zsh`; the default style is `PROMPT_STYLE` in `prompt/styles.zsh`.
 
 # 8. Modes: cockpit and undercover
 
