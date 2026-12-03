@@ -99,7 +99,7 @@ Nothing here is one big program. Each job is done by a small, replaceable tool, 
 | **conky** | the HUD column on the right (clock, CPU, memory, network, batteries) | `dot/.config/conky/hud.conf` |
 | **rofi / jgmenu** | the launcher (`Super+r`) and the app menu (`Super+d`) | `dot/.config/rofi/`, `jgmenu/` |
 | **dunst** | notifications | `dot/.config/dunst/dunstrc` |
-| **alacritty / kitty** | terminals (same colour palette) | `dot/.config/alacritty/`, `kitty/` |
+| **kitty / alacritty** | terminals (same colour palette); kitty is the default and shows image previews, also inside tmux | `dot/.config/alacritty/`, `kitty/` |
 | **tmux** | terminal multiplexer: windows and panes inside one terminal that survive closing it | `dot/.tmux.conf` |
 | **zsh** | the shell: prompt, aliases, completion, fzf | `dot/.zsh/` |
 | **themer** | a small GUI that restyles GTK and icons live | `scripts/themer/themer.py` |

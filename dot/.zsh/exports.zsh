@@ -11,5 +11,5 @@ export DEBIAN_FRONTEND=noninteractive
 export GEM_HOME="$HOME/.gems"
 export GOPATH=$HOME/.go
 export TERM=xterm-256color
-export TERMINAL=alacritty          # default terminal for scripts/launchers that honour $TERMINAL
+export TERMINAL=kitty              # default terminal for scripts/launchers that honour $TERMINAL
 export _JAVA_AWT_WM_NONREPARENTING=1

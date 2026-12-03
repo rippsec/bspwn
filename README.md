@@ -293,6 +293,7 @@ Modes keep their theme names in `dot/.config/bspwm/modes/*.conf`.
 ![terminals](docs/screenshots/terminals.png)
 
 `dot/.config/kitty/cockpit.conf` and the `[colors]` block of `dot/.config/alacritty/alacritty.toml` hold the same palette (alacritty reloads by itself; kitty: `ctrl+shift+f5`).
+kitty is the default terminal (`super+Return`, the polybar terminal module, rofi and `$TERMINAL`): its graphics protocol shows images and previews (yazi, `kitten icat`), also inside tmux (`allow-passthrough`). alacritty stays installed.
 Lifted background, soft off-white text, no deep blue; every colour differs by **lightness as well as hue**, so a symlink (cyan) and a directory (blue) are never confused.
 
 ```sh

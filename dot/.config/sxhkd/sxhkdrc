@@ -6,11 +6,11 @@
 
 # terminal with a tmux session named after the host
 super + Return
-    alacritty -e bash -c "tmux attach-session -t `hostname` || tmux new-session -s `hostname`"
+    kitty -e bash -c "tmux attach-session -t `hostname` || tmux new-session -s `hostname`"
 
 # plain terminal
 super + shift + Return
-    alacritty
+    kitty
 
 super + G
     chromium --disable-gpu --disable-accelerated-2d-canvas --disable-accelerated-video-decode --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=VizDisplayCompositor --disable-gcm-client --enable-unsafe-swiftshader --disable-webrtc

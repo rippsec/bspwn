@@ -49,7 +49,7 @@ install_packages() {
     # double window borders, line + inner gap (bspwm/scripts/double-border.py)
     python3-xlib
     xscreensaver unclutter vmtouch gsimplecal xfce4-notes xfce4-clipman
-    conky-all alacritty gnome-keyring mousepad
+    conky-all alacritty kitty gnome-keyring mousepad
     # undercover mode (Windows 10 look): taskbar + Windows-10 theme/icons/wallpaper
     tint2 kali-undercover
 
