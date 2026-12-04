@@ -81,6 +81,14 @@ link_config_dirs() {
   done
 }
 
+link_pipewire_dropins() {
+  # Link single files so other PipeWire settings in ~/.config stay untouched
+  local rel=".config/pipewire/pipewire-pulse.conf.d/switch-on-connect.conf"
+  
+  mkdir -p "$(dirname "$HOME/$rel")"
+  safe_symlink "$CONFIG_DIR/$rel" "$HOME/$rel"
+}
+
 link_nvim_config() {
   log "Linking Neovim configuration..."
   
@@ -125,6 +133,7 @@ setup_permissions() {
 link_configs() {
   link_dotfiles
   link_config_dirs
+  link_pipewire_dropins
   link_nvim_config
   setup_permissions
   
