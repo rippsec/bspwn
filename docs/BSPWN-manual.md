@@ -1,6 +1,6 @@
 # BSPWN user manual
 
-*Using it, changing it, making it yours.* Built 2026-12-03 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
+*Using it, changing it, making it yours.* Built 2026-12-07 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
 a one-page [cheatsheet](BSPWN-cheatsheet.md) ([PDF](BSPWN-cheatsheet.pdf)) and an [interactive version](interactive.html) you open in a browser to practise the keys.
 
 ## Contents
@@ -435,6 +435,7 @@ tmux keeps terminals alive: windows and panes live inside a *server* that keeps 
 | `alt+v` | Scroll / copy mode |
 | `alt+m` | Mouse mode on/off (on by default) |
 | `alt+r` | Reload ~/.tmux.conf |
+| `F12` | Nested tmux (over ssh): send every key to the inner tmux, this bar goes grey; F12 again to come back |
 
 #### After the prefix (Ctrl+b, then the key)
 

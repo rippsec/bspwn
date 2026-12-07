@@ -152,6 +152,7 @@
 | `Alt+v` | Scroll / copy mode |
 | `Alt+m` | Mouse mode on/off |
 | `Alt+r` | Reload ~/.tmux.conf |
+| `F12` | Nested tmux |
 
 ## tmux: After the prefix (Ctrl+b, then the key)
 
