@@ -67,6 +67,7 @@ link_config_dirs() {
     "conky"
     "flameshot"
     "tint2"
+    "wireplumber"
   )
   
   mkdir -p "$HOME/.config"
@@ -92,6 +93,16 @@ link_desktop_entries() {
   done
   command -v update-desktop-database >/dev/null \
     && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+}
+
+# WirePlumber looks for Lua scripts only under ~/.local/share/wireplumber/scripts
+# (its .conf fragments live in ~/.config/wireplumber, linked by link_config_dirs)
+link_wireplumber_scripts() {
+  local src="$CONFIG_DIR/.local/share/wireplumber"
+  [[ -d "$src" ]] || return 0
+  log "Linking WirePlumber scripts..."
+  mkdir -p "$HOME/.local/share"
+  safe_symlink "$src" "$HOME/.local/share/wireplumber"
 }
 
 link_nvim_config() {
@@ -139,6 +150,7 @@ link_configs() {
   link_dotfiles
   link_config_dirs
   link_desktop_entries
+  link_wireplumber_scripts
   link_nvim_config
   setup_permissions
   
