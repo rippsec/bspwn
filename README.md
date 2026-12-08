@@ -21,7 +21,7 @@ lists every custom setting. To make it fit your own computer, see [Adapting it t
 - **Terminal palette** (kitty + alacritty) with a contrast checker.
 - **Themer**: a small GTK app that previews GTK and icon themes and applies them live, no relogin.
 - **Keyboard backlight that follows your typing** and **server mode** (keep running with the lid closed).
-- Dotfiles for bspwm, sxhkd, polybar, picom, conky, dunst, rofi, tmux, zsh, nvim, kitty, alacritty and more, with an installer.
+- Dotfiles for bspwm, sxhkd, polybar, picom, conky, dunst, rofi, tmux, zsh, nvim, kitty, alacritty, yazi (image previews in kitty, chafa text elsewhere) and more, with an installer.
 
 ## Install
 

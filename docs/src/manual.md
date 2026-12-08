@@ -178,6 +178,7 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 - `Super+d` opens the classic **jgmenu** app menu.
 - App shortcuts: terminal `Super+Return`, browsers `Super+Shift+b` (Brave), `Super+Shift+g` (Chromium).
 - Bar buttons: terminal (left click = tmux session, right = plain), globe (Brave), folder (Thunar: left = home, right = Downloads).
+- **yazi** (terminal file manager, `install.sh -yazi`) shows image, video and PDF previews as real images in kitty, also inside tmux. When the terminal has no image protocol it can use (alacritty, or tmux nested over ssh), the `yazi` shell function sets `YAZI_TEXT_PREVIEW=1` and the `textpreview` plugin draws them as chafa text instead of empty "SIXEL IMAGE" boxes. Force either way with `YAZI_TEXT_PREVIEW=0|1 yazi`. Config: `dot/.config/yazi/`.
 
 ## Screenshots
 

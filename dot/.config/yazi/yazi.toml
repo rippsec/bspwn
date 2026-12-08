@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
+#
+# Image, video and PDF previews go through the textpreview plugin. With YAZI_TEXT_PREVIEW=1
+# (set by the `yazi` shell function when the terminal has no usable image protocol, e.g.
+# alacritty or tmux nested over ssh) it draws them as chafa text; otherwise it hands the
+# file to yazi's own previewer, so kitty keeps real images.
+
+[plugin]
+prepend_previewers = [
+  { mime = "image/*", run = "textpreview image" },
+  { mime = "video/*", run = "textpreview video" },
+  { mime = "application/pdf", run = "textpreview pdf" },
+]

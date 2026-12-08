@@ -68,6 +68,7 @@ link_config_dirs() {
     "flameshot"
     "tint2"
     "wireplumber"
+    "yazi"
   )
   
   mkdir -p "$HOME/.config"
