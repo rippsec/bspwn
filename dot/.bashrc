@@ -153,14 +153,24 @@ apt() {
     sudo /usr/bin/apt -y "$@"
 }
 
-# Print $1 and copy it (without newline) to the clipboard.
-_clip_echo() {
-    if ! command -v xsel &>/dev/null; then
-        echo "Error: xsel is not installed."
-        return 1
+# Copy stdin to the clipboard. Silent; returns non-zero if X is not reachable.
+# `sudo su` drops DISPLAY/XAUTHORITY, so root falls back to the sudo user's cookie.
+_clip() {
+    local display=$DISPLAY xauth=$XAUTHORITY
+    if [[ $EUID -eq 0 && -n $SUDO_HOME && -r $SUDO_HOME/.Xauthority ]]; then
+        display=${display:-:0}
+        xauth=${xauth:-$SUDO_HOME/.Xauthority}
     fi
-    echo "$1" | tr -d "\n" | xsel --clipboard --input || { echo "Error: Failed to copy to clipboard."; return 2; }
-    echo "$1"
+    [[ -n $display ]] && command -v xsel &>/dev/null || return 1
+    DISPLAY=$display XAUTHORITY=${xauth:-$HOME/.Xauthority} xsel --clipboard --input &>/dev/null
+}
+
+# Print $1, then copy it (without newline). Copying is best effort: no X must
+# never hide the output.
+_clip_echo() {
+    printf '%s\n' "$1"
+    printf '%s' "$1" | _clip
+    return 0
 }
 
 realpath() {
@@ -173,12 +183,19 @@ realpath() {
     _clip_echo "$file"
 }
 
+# Copies only when typed at a prompt, so $(pwd) and pipes leave the clipboard alone.
 pwd() {
-    _clip_echo "$(/usr/bin/pwd)"
+    local dir
+    dir=$(/usr/bin/pwd "$@") || return
+    if [[ -t 1 ]]; then _clip_echo "$dir"; else printf '%s\n' "$dir"; fi
 }
 
 ff() {
-    fastfetch --logo none --pipe | grep -vE "\[40m|^$" | tee /dev/tty | xclip -selection clipboard
+    local info
+    info=$(fastfetch --logo none --pipe | grep -vE "\[40m|^$")
+    printf '%s\n' "$info"
+    printf '%s\n' "$info" | _clip
+    return 0
 }
 
 rsp() { sudo rsync -rhazc --info=progress2 "$@"; }
@@ -191,9 +208,19 @@ w64() { export WINEARCH=win64 WINEPREFIX=~/.wine; }
 # ── Functions: development ──────────────────────────────────
 
 gip() {
-    git add .
-    git commit -m "$(date '+%Y-%m-%d_%H:%M:%S')"
-    git push origin main --force
+    local answer
+    git add . || return
+    if ! git diff --cached --quiet; then
+        git --no-pager diff --cached --name-status
+        printf 'Commit and push these files? [y/N] '
+        read -r answer
+        if [[ $answer != [yYsS]* ]]; then
+            echo "Cancelled. Files are still staged (git reset to unstage)."
+            return 1
+        fi
+        git commit -m "$(date '+%Y-%m-%d_%H:%M:%S')" || return
+    fi
+    git push origin HEAD
 }
 
 afu() {
@@ -426,18 +453,26 @@ umap() {
 
 # xps FILE: build the targeted -sVC nmap command from an nmap result and copy it.
 xps() {
-    if [ -z "$1" ]; then
-        echo "Provide a file"
+    if [[ ! -r $1 ]]; then
+        echo "Provide a readable file"
         echo "usage: xps <filename>"
         return 1
     fi
 
-    local ip_Oaddress ports_Ofile command
-    ip_Oaddress=$(grep --color=never -oP '\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}' "$1" | sort -u)
-    ports_Ofile=$(grep --color=never -oP '\d{1,5}/open' "$1" | awk -F'/' '{print $1}' | xargs | tr " " ",")
-    command="sudo nmap -sVC -p$ports_Ofile --disable-arp-ping --min-rate=5000 -n -Pn $ip_Oaddress --stats-every=5s -oA targeted"
-    echo -e "[+] Command copied to clipboard, run:\n$command"
-    echo -e "$command" | tr -d '\n' | xclip -sel clip
+    local ips ports command
+    ips=$(grep --color=never -oP '\d{1,3}(\.\d{1,3}){3}' "$1" | sort -u | paste -sd' ')
+    ports=$(grep --color=never -oP '\d{1,5}(?=/open)' "$1" | sort -nu | paste -sd,)
+    if [[ -z $ips || -z $ports ]]; then
+        echo "No IPs or open ports found in $1 (expects nmap -oG / .gnmap output)"
+        return 1
+    fi
+    command="sudo nmap -sVC -p$ports --disable-arp-ping --min-rate=5000 -n -Pn $ips --stats-every=5s -oA targeted"
+    if printf '%s' "$command" | _clip; then
+        echo "[+] Command copied to clipboard, run:"
+    else
+        echo "[!] Could not copy to clipboard, run:"
+    fi
+    printf '%s\n' "$command"
 }
 
 # ww [whatweb options] TARGET: whatweb with txt/xml/json logs named after the target.

@@ -1,9 +1,19 @@
 # ── Dev & package helpers ───────────────────────────────────
 
 gip() {
-    git add .
-    git commit -m "$(date '+%Y-%m-%d_%H:%M:%S')"
-    git push origin main --force
+    local answer
+    git add . || return
+    if ! git diff --cached --quiet; then
+        git --no-pager diff --cached --name-status
+        printf 'Commit and push these files? [y/N] '
+        read -r answer
+        if [[ $answer != [yYsS]* ]]; then
+            echo "Cancelled. Files are still staged (git reset to unstage)."
+            return 1
+        fi
+        git commit -m "$(date '+%Y-%m-%d_%H:%M:%S')" || return
+    fi
+    git push origin HEAD
 }
 
 afu() {
