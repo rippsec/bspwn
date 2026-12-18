@@ -181,7 +181,7 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 
 ## Screenshots
 
-`Print` or `Super+Shift+s` opens flameshot to select a region. `Ctrl+Print` copies a region to the clipboard. `Super+Shift+w` saves the whole screen into `~/Pictures`.
+`Print` or `Super+Shift+s` opens flameshot to select a region. `Shift+Print` does the same after 5 seconds, to capture open menus and popups. `Ctrl+Print` copies a region to the clipboard. `Super+Shift+w` saves the whole screen into `~/Pictures`.
 
 ## Power menu
 

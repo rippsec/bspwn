@@ -1,6 +1,6 @@
 # BSPWN user manual
 
-*Using it, changing it, making it yours.* Built 2026-12-17 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
+*Using it, changing it, making it yours.* Built 2026-12-18 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
 a one-page [cheatsheet](BSPWN-cheatsheet.md) ([PDF](BSPWN-cheatsheet.pdf)) and an [interactive version](interactive.html) you open in a browser to practise the keys.
 
 ## Contents
@@ -247,7 +247,7 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 
 ## Screenshots
 
-`Print` or `Super+Shift+s` opens flameshot to select a region. `Ctrl+Print` copies a region to the clipboard. `Super+Shift+w` saves the whole screen into `~/Pictures`.
+`Print` or `Super+Shift+s` opens flameshot to select a region. `Shift+Print` does the same after 5 seconds, to capture open menus and popups. `Ctrl+Print` copies a region to the clipboard. `Super+Shift+w` saves the whole screen into `~/Pictures`.
 
 ## Power menu
 
@@ -299,6 +299,7 @@ Keys are read by **sxhkd** from `dot/.config/sxhkd/sxhkdrc`. **Super** is the Wi
 | `super+shift+e` | Un-freeze a stuck touchpad |
 | `Print` | Screenshot, region (flameshot) |
 | `super+shift+s` | Screenshot, region (flameshot) |
+| `shift+Print` | Screenshot, region after 5 s (for open menus) |
 | `ctrl+Print` | Screenshot, region copied to the clipboard |
 | `super+shift+w` | Screenshot, whole screen saved to ~/Pictures |
 | `XF86AudioRaiseVolume` | Volume up |

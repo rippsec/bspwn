@@ -136,6 +136,10 @@ Print
 super + shift + s
     flameshot gui
 
+# same, after 5 s: open a menu or popup first (an open menu blocks hotkeys)
+shift + Print
+    notify-send -u low -t 2000 'screenshot in 5 s' 'open the menu now' ; flameshot gui -d 5000
+
 # select a region & copy it to the clipboard
 ctrl + Print
     $HOME/.config/sxhkd/scripts/scc -r -c ; notify-send -u low 'screenshot: copied region to clipboard' -t 777

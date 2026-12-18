@@ -157,6 +157,7 @@ In the **bspwn** login session (`/usr/local/bin/bspwn-session` -> `scripts/sessi
 | `super+p` | toggle focus-follows-pointer |
 | `super+e` | toggle touchpad |
 | `Print`, `super+shift+s` | screenshot (flameshot) |
+| `shift+Print` | screenshot after 5 s (open menus) |
 | `super+Escape`, `alt+shift+Escape` | restart bspwm, reload sxhkd |
 
 **Idle lock: lock first, then screen off.** `bspwm/start` turns X's own screensaver and DPMS timers off (`xset s off`, `xset dpms 0 0 0`) and starts

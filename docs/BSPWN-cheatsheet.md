@@ -37,6 +37,7 @@
 | `Super+shift+e` | Un-freeze a stuck touchpad |
 | `Print` | Screenshot, region |
 | `Super+shift+s` | Screenshot, region |
+| `shift+Print` | Screenshot, region after 5 s |
 | `ctrl+Print` | Screenshot, region copied to the clipboard |
 | `Super+shift+w` | Screenshot, whole screen saved to ~/Pictures |
 | `XF86AudioRaiseVolume` | Volume up |

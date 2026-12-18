@@ -38,6 +38,7 @@ SXHKD = [
   ("super+shift+e", "Un-freeze a stuck touchpad"),
   ("Print", "Screenshot, region (flameshot)"),
   ("super+shift+s", "Screenshot, region (flameshot)"),
+  ("shift+Print", "Screenshot, region after 5 s (for open menus)"),
   ("ctrl+Print", "Screenshot, region copied to the clipboard"),
   ("super+shift+w", "Screenshot, whole screen saved to ~/Pictures"),
   ("XF86AudioRaiseVolume", "Volume up"),
