@@ -305,6 +305,17 @@ themer --weight Bold                                  # weight only
 
 The **Wallpaper** tab sets the desktop background from the bundled pictures, `~/Pictures/wallpapers` or any image file (`themer --wallpaper IMAGE`, `themer --wallpaper default` to restore). **Folder…** lists the pictures of another folder instead, such as `/usr/share/backgrounds/kali-16x9`, and remembers it; **Default folders** goes back (`themer --wallpaper-folder DIR|default`, `themer --list-wallpapers`).
 
+The **Create** tab makes a wallpaper: text in one or more parts, each with its own colour, on a flat background, with an optional single or double frame around the screen (line width, double-line gap, margin and colour). A large line width gives a solid block border. The preview follows every change and **Set as wallpaper** applies it. The same from a terminal:
+
+```sh
+themer create --text "RippSec:#d8dee9" --text "*:#e06c75" --bg "#111214"
+themer create --frame double --width 3 --gap 6 --margin 40     # options change only what they name
+themer create --out preview.png --frame single --width 24      # write an image, set nothing
+themer create --show                                           # print the saved design
+```
+
+The design is saved in `~/.local/share/bspwn/wallpaper-design.json`; edit it and run `themer create` to redraw. `themer create --reset` starts over, `themer --wallpaper default` restores the shipped wallpaper, and `themer create -h` lists every option (`--font`, `--weight`, `--size`, `--resolution`, `--frame-color`). Keep the margin at about 40 px or more so the bar does not cover the frame.
+
 The **Bar** tab sets the gap around the screen (screen edge to the bar and windows; `OUTER_GAP` in `modes/cockpit.conf`) and the gap between two polybar islands (`ISLAND_GAP` in `polybar/launch.sh`): `themer --outer-gap N --island-gap N`, 8 px each.
 
 The drop-downs follow the bar: `polybar/launch.sh` writes its geometry for the rofi search bar and boxes, the calendar, the tray drawer and dunst (`~/.cache/bspwn/bar.rasi` and `dunst/dunstrc.d/60-bar.conf`), so their positions need no hand edits. When the bar has a border, the launcher, the rofi boxes, the calendar and notifications copy its size and colour (critical notifications stay bright).

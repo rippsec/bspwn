@@ -8,6 +8,7 @@ CLI:  themer.py --gtk NAME --icons NAME   apply without a window
       themer.py --list | --current
       themer.py --outer-gap N --island-gap N  gap around the screen / between bar islands
       themer.py --wallpaper IMAGE|default
+      themer.py create [--text WORDS:#rrggbb] [--frame single|double] ...   (themer create -h)
       themer.py --wallpaper-folder DIR|default | --list-wallpapers
       themer.py --font "FAMILY" [--weight Regular|Medium|Bold] [--size N] [--for polybar,rofi,dunst,kitty,alacritty]
 
@@ -28,6 +29,7 @@ import sys
 from pathlib import Path
 
 import bar
+import creator
 import fonts
 import wallpaper
 
@@ -228,6 +230,7 @@ def run_gui():
             self.stack.add_titled(root, "themes", "Themes")
             self.stack.add_titled(self._fonts_page(), "fonts", "Fonts")
             self.stack.add_titled(self._wallpaper_page(), "wallpaper", "Wallpaper")
+            self.stack.add_titled(creator.gui_page(self, fonts.families(False)), "create", "Create")
             self.stack.add_titled(self._bar_page(), "bar", "Bar")
             self.stack.connect("notify::visible-child-name", self._on_page)
             hb.set_custom_title(Gtk.StackSwitcher(stack=self.stack))
@@ -698,7 +701,10 @@ def run_gui():
 
 # ---------------------------------------------------------------- entry
 def main():
-    ap = argparse.ArgumentParser(description="Live GTK / icon theme switcher")
+    if sys.argv[1:2] == ["create"]:
+        return creator.cli(sys.argv[2:])
+    ap = argparse.ArgumentParser(description="Live GTK / icon theme switcher",
+                                 epilog="themer create -h: make a wallpaper from text and frames")
     ap.add_argument("--gtk", help="GTK theme name to apply")
     ap.add_argument("--icons", help="icon theme name to apply")
     ap.add_argument("--list", action="store_true", help="list installed GTK and icon themes")

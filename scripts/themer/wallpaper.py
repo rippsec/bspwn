@@ -75,6 +75,11 @@ def apply(source):
         tmp = TARGET.with_name("wallpaper.new")
         image.savev(str(tmp), "jpeg", ["quality"], ["95"])
         os.replace(tmp, TARGET)
+    return show()
+
+
+def show():
+    """Draw the current wallpaper on the desktop. Returns a message."""
     if _undercover():
         return "saved; it shows when you switch back to the cockpit look"
     done = subprocess.run(["feh", "--no-fehbg", "--bg-fill", str(current())], capture_output=True)

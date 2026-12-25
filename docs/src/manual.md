@@ -353,6 +353,15 @@ Wallpapers are generated with Pillow by `scripts/wallpaper/gen_*.py` into `asset
 
 **Another folder:** in Themer's Wallpaper tab, **Folder…** lists the pictures of any folder (for example `/usr/share/backgrounds/kali-16x9`); **Default folders** goes back. From a terminal: `themer --wallpaper-folder DIR|default`, `themer --list-wallpapers`.
 
+**Make your own:** Themer's **Create** tab draws text parts (each with its own colour) on a flat background, with an optional single or double frame around the screen; set the line width, double-line gap, margin and colour, check the preview and press **Set as wallpaper**. From a terminal:
+
+```sh
+themer create --text "RippSec:#d8dee9" --text "*:#e06c75" --frame double --width 3
+themer create -h        # all options
+```
+
+The design is saved in `~/.local/share/bspwn/wallpaper-design.json`; options change only what they name. A large line width gives a solid block border; a margin of about 40 px keeps the frame clear of the bar.
+
 **Default wallpaper:** flat `#D8DEE9` with a word in `#4C566A` (`assets/wallpaper/rippsec.png`, `gen_rippsec.py --text WORD`). `./install.sh -wallpaper` (also in `-full`) runs it with `--user` and saves the result to `~/.local/share/bspwn/wallpaper.jpg`, used when it exists. Delete that file to go back to the default.
 
 # 10. Lock screen and idle
