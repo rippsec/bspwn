@@ -45,7 +45,7 @@ install_packages() {
     # troll BSOD lock screen (xlock-bsod): QR code + screen size
     qrencode x11-utils
     # polybar clock calendar dropdown (scripts/calendar-popup.py)
-    python3-gi python3-pil gir1.2-gtk-3.0 libxss1
+    python3-gi python3-gi-cairo python3-pil gir1.2-gtk-3.0 libxss1
     # double window borders, line + inner gap (bspwm/scripts/double-border.py)
     python3-xlib
     xscreensaver unclutter vmtouch gsimplecal xfce4-notes xfce4-clipman

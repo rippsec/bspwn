@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: GPL-2.0-only
+ * Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
+ * "Editorial instrument atelier": ink or blueprint paper, 1px structural rules, coral and cobalt.
+ * The colour names (@bg, @surface, @ink, @muted, @accent_primary, @accent_secondary, @rule) are
+ * defined per mode in ui.py. */
+
+* { outline-color: @accent_primary; }
+
+window.studio { background-color: @bg; color: @ink; }
+window.studio { font-family: "Newsreader"; font-size: 15px; }
+window.studio scrolledwindow, window.studio list, window.studio flowbox, window.studio viewport
+  { background: transparent; }
+window.studio label { color: inherit; }
+window.studio *:disabled { color: alpha(@muted, 0.55); }
+
+/* backdrop: graph paper and vignette, drawn once behind everything */
+.backdrop {
+  background-color: @bg;
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, alpha(@shade, 0.45) 100%),
+    repeating-linear-gradient(to right, alpha(@grid, 0.55) 0, alpha(@grid, 0.55) 1px, transparent 1px, transparent 120px),
+    repeating-linear-gradient(to bottom, alpha(@grid, 0.55) 0, alpha(@grid, 0.55) 1px, transparent 1px, transparent 120px),
+    repeating-linear-gradient(to right, alpha(@grid, 0.22) 0, alpha(@grid, 0.22) 1px, transparent 1px, transparent 24px),
+    repeating-linear-gradient(to bottom, alpha(@grid, 0.22) 0, alpha(@grid, 0.22) 1px, transparent 1px, transparent 24px);
+}
+
+.mono, .readout, .eyebrow, .badge, .stamp, window.studio entry, window.studio spinbutton,
+window.studio textview { font-family: "IBM Plex Mono"; }
+.masthead { padding: 8px 18px 0 18px; border-bottom: 1px solid @rule; background-color: @surface; }
+.wordmark { font-style: italic; font-size: 30px; font-weight: 500; }
+.wordmark-dot { color: @accent_primary; font-size: 30px; }
+.stamp { font-size: 10px; color: @muted; border: 1px solid @rule; padding: 2px 8px; }
+.readout { font-size: 11px; color: @muted; }
+.eyebrow { font-size: 10px; font-weight: 600; color: @muted; letter-spacing: 2px; }
+.heading { font-size: 21px; font-weight: 500; }
+.note { font-style: italic; color: @muted; font-size: 14px; }
+.error { color: @accent_primary; }
+
+/* navigation: numbered index tabs */
+window.studio button.nav {
+  background: none; border: none; border-radius: 0; box-shadow: none; padding: 6px 16px 8px 16px;
+  border-bottom: 3px solid transparent; color: @muted; transition: all 160ms ease-out;
+}
+window.studio button.nav:hover { color: @ink; border-bottom-color: @rule; }
+window.studio button.nav:checked { background-color: transparent; color: @ink; border-color: transparent; border-bottom-color: @accent_primary; }
+.nav-number { font-family: "IBM Plex Mono"; font-size: 10px; color: @accent_primary; }
+
+/* panels: ruled sheets with a metadata strip, not cards */
+.panel { background-color: alpha(@surface, 0.94); border: 1px solid @rule; }
+.strip { border-bottom: 1px solid @rule; padding: 3px 10px; background-color: alpha(@grid, 0.18); }
+.body { padding: 10px; }
+
+/* controls */
+window.studio button {
+  background-image: none; background-color: @surface; color: @ink; border: 1px solid @rule; border-radius: 1px;
+  box-shadow: 0 2px 0 alpha(@shade, 0.55); text-shadow: none; -gtk-icon-shadow: none; padding: 3px 10px;
+  min-height: 22px; transition: all 110ms ease-out;
+}
+window.studio button:hover { border-color: @ink; }
+window.studio button:active { box-shadow: 0 0 0 alpha(@shade, 0); margin-top: 2px; margin-bottom: -2px; }
+window.studio button:checked { background-color: @ink; color: @bg; border-color: @ink; }
+window.studio button.primary { background-color: @accent_primary; border-color: @accent_primary; color: #17181b; font-weight: 600; }
+window.studio button.secondary { background-color: @accent_secondary; border-color: @accent_secondary; color: #f4f1e8; }
+window.studio button:disabled { box-shadow: none; background-color: transparent; border-color: alpha(@rule, 0.6); }
+
+window.studio entry, window.studio spinbutton {
+  background-image: none; background-color: @bg; color: @ink; border: 1px solid @rule; border-radius: 1px;
+  box-shadow: none; min-height: 24px; font-size: 12px;
+}
+window.studio entry:focus, window.studio spinbutton:focus { border-color: @accent_primary; }
+window.studio spinbutton button { border: none; box-shadow: none; padding: 0 4px; margin: 0; }
+window.studio spinbutton entry { border: none; }
+window.studio selection, window.studio textview text selection, window.studio entry selection
+  { background-color: @accent_secondary; color: #ffffff; }
+
+window.studio textview, window.studio textview text { background-color: @bg; color: @ink; caret-color: @accent_primary; }
+.editor { border: 1px solid @rule; border-bottom: 2px solid @accent_primary; padding: 6px; font-size: 26px; }
+
+window.studio scale trough { background-color: @rule; border: none; min-height: 2px; min-width: 90px; border-radius: 0; }
+window.studio scale highlight { background-color: @accent_primary; border: none; }
+window.studio scale slider {
+  background-image: none; background-color: @ink; border: 1px solid @bg; border-radius: 0; box-shadow: none;
+  min-width: 8px; min-height: 16px; margin: -8px 0; transition: all 120ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+window.studio scale slider:hover { background-color: @accent_primary; min-height: 20px; margin: -10px 0; }
+
+window.studio check, window.studio radio { background-image: none; background-color: @bg; border: 1px solid @muted; border-radius: 1px; box-shadow: none; color: @ink; }
+window.studio check:checked { background-color: @accent_primary; color: #17181b; }
+window.studio switch { background-image: none; background-color: @rule; border: 1px solid @rule; border-radius: 1px; }
+window.studio switch:checked { background-color: @accent_primary; }
+window.studio switch slider { background-image: none; background-color: @muted; border-radius: 0; border: none; box-shadow: none; }
+window.studio switch:checked slider { background-color: @ink; }
+
+window.studio row { padding: 0; border-bottom: 1px solid alpha(@rule, 0.6); transition: background-color 120ms; }
+window.studio row:hover { background-color: alpha(@grid, 0.3); }
+window.studio row:selected { background-color: alpha(@accent_secondary, 0.35); box-shadow: inset 3px 0 0 @accent_primary; color: @ink; }
+window.studio flowboxchild { border: 1px solid transparent; padding: 4px; transition: all 140ms; }
+window.studio flowboxchild:hover { border-color: @rule; }
+window.studio flowboxchild:selected { background-color: alpha(@accent_secondary, 0.3); border-color: @accent_primary; }
+
+.badge { font-size: 9px; font-weight: 600; letter-spacing: 1px; padding: 0 5px; border: 1px solid @rule; color: @muted; }
+.badge.live { border-color: @accent_primary; color: @accent_primary; }
+.badge.staged { background-color: @accent_secondary; border-color: @accent_secondary; color: #f4f1e8; }
+.on-picture { background-color: @surface; }
+
+window.studio popover { background-color: @surface; border: 1px solid @ink; border-radius: 0; padding: 8px; color: @ink; }
+
+.stagebar { background-color: @surface; border-top: 1px solid @rule; padding: 7px 18px; }
+.stagebar.dirty { border-top: 2px solid @accent_primary; }
+.lamp { color: @muted; font-size: 13px; }
+.stagebar.dirty .lamp { color: @accent_primary; animation: pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.35; } }
+
+.swatch { padding: 2px; }
+.pop-in { animation: pop 220ms cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes pop { from { opacity: 0.2; } to { opacity: 1; } }

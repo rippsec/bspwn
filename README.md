@@ -285,17 +285,20 @@ cut off instead of switching to the internal one (which works fine on its own, t
 
 ### Themes
 
-`themer` (installed to `~/.local/bin/themer`, also in the app menu) shows your installed GTK and icon themes, restyles its own window and a sample icon grid as you click, and **Apply** (`Ctrl+Enter`)
-makes the choice live: xsettingsd and gsettings (running apps), GTK 2/3/4 settings, Qt (qt5ct/qt6ct icons), rofi, and the active mode profile so a mode switch or `bspc wm -r` keeps it.
+`themer` (installed to `~/.local/bin/themer`, also in the app menu) is the desktop's control window: five tabs (`Ctrl+1` … `Ctrl+5`), an **Ink** (dark) and a **Paper** (light) look, and one bar at the bottom for all of them.
+Changes are only **staged** while you make them; **Apply Changes** (`Ctrl+Enter`) writes them and **Revert Preview** drops them. `Esc` closes without applying.
 
 ![themer](docs/screenshots/themer.png)
+
+The **Themes** tab lists GTK themes, icon themes and saved pairs (**Presets**), with search and All / Dark / Light / Mine filters. The choice is shown on a mock desktop: bar, a window of real widgets drawn by that GTK theme, notification, terminal and icons. Applying
+makes it live: xsettingsd and gsettings (running apps), GTK 2/3/4 settings, Qt (qt5ct/qt6ct icons), rofi, and the active mode profile so a mode switch or `bspc wm -r` keeps it.
 
 ```sh
 themer                                   # GUI
 themer --gtk Adwaita-dark --icons Papirus   # headless
 themer --list      # installed themes        themer --current   # what is live
 ```
-The **Fonts** tab changes the text font and weight (Regular, Medium, Bold) of the bar, rofi menus, notifications, kitty and alacritty, one at a time or all at once. Icon fonts are kept, terminals only offer monospace fonts and rofi sizes stay fixed.
+The **Fonts** tab has global defaults (family, weight, size) and one row each for the bar, rofi menus, notifications, kitty and alacritty, with an **Inherit global** switch per row. The font list is searchable, filters to monospace and previews a name when you point at it. Icon fonts are kept, terminals only take monospace fonts and rofi sizes stay fixed.
 
 ```sh
 themer --font "DejaVu Sans Mono"                      # all of them
@@ -303,9 +306,9 @@ themer --font "DejaVu Sans Mono" --size 12 --for polybar
 themer --weight Bold                                  # weight only
 ```
 
-The **Wallpaper** tab sets the desktop background from the bundled pictures, `~/Pictures/wallpapers` or any image file (`themer --wallpaper IMAGE`, `themer --wallpaper default` to restore). **Folder…** lists the pictures of another folder instead, such as `/usr/share/backgrounds/kali-16x9`, and remembers it; **Default folders** goes back (`themer --wallpaper-folder DIR|default`, `themer --list-wallpapers`).
+The **Wallpaper** tab shows the bundled pictures and `~/Pictures/wallpapers`, with search and a **Current** badge. Click stages a picture, double-click (or **Set now**) sets it at once; **Choose file…** takes any image (`themer --wallpaper IMAGE`, `themer --wallpaper default` to restore). **Folder…** lists another folder instead, such as `/usr/share/backgrounds/kali-16x9`, and remembers it; **Default folders** goes back (`themer --wallpaper-folder DIR|default`, `themer --list-wallpapers`).
 
-The **Create** tab makes a wallpaper: text in one or more parts, each with its own colour, on a flat background, with an optional single or double frame around the screen (line width, double-line gap, margin and colour). A large line width gives a solid block border. The preview follows every change and **Set as wallpaper** applies it. The same from a terminal:
+The **Create** tab typesets one line of text as a wallpaper. Set the default style (font, weight, size, colour, italic, tracking), then select any letters to give them their own colour, weight, slant, size, rise or letter spacing. The canvas is a solid colour (with swatches taken from the current wallpaper), transparent, or the current wallpaper; the frame is none, single or double. The preview is the real Pango rendering at the screen size, 1366×768 or a custom size, with an optional safe-area guide; **Set as wallpaper** applies it and **Export PNG…** saves it, keeping transparency. From a terminal:
 
 ```sh
 themer create --text "RippSec:#d8dee9" --text "*:#e06c75" --bg "#111214"
@@ -314,9 +317,11 @@ themer create --out preview.png --frame single --width 24      # write an image,
 themer create --show                                           # print the saved design
 ```
 
-The design is saved in `~/.local/share/bspwn/wallpaper-design.json`; edit it and run `themer create` to redraw. `themer create --reset` starts over, `themer --wallpaper default` restores the shipped wallpaper, and `themer create -h` lists every option (`--font`, `--weight`, `--size`, `--resolution`, `--frame-color`). Keep the margin at about 40 px or more so the bar does not cover the frame.
+The design is saved in `~/.local/share/bspwn/wallpaper-design.json`; edit it and run `themer create` to redraw. Styles of letter ranges are its `spans` list; designs saved by earlier versions are converted when read. `themer create --reset` starts over, `themer --wallpaper default` restores the shipped wallpaper, and `themer create -h` lists every option (`--font`, `--weight`, `--size`, `--transparent`, `--bg-image`, `--resolution`, `--frame-color`). Keep the margin at about 40 px or more so the bar does not cover the frame.
 
-The **Bar** tab sets the gap around the screen (screen edge to the bar and windows; `OUTER_GAP` in `modes/cockpit.conf`) and the gap between two polybar islands (`ISLAND_GAP` in `polybar/launch.sh`): `themer --outer-gap N --island-gap N`, 8 px each.
+The **Bar** tab sets the gap around the screen (screen edge to the bar and windows; `OUTER_GAP` in `modes/cockpit.conf`), the gap between two polybar islands (`ISLAND_GAP` in `polybar/launch.sh`), the bar's height, corner radius, frame width and its colours including background opacity (`polybar/config.ini`), with a drawing to scale. The gaps also work from a terminal: `themer --outer-gap N --island-gap N`.
+
+The window's own fonts, Newsreader and IBM Plex Mono (both SIL Open Font License, texts beside them in `scripts/themer/typefaces/`), are loaded only by Themer and are not installed system-wide.
 
 The drop-downs follow the bar: `polybar/launch.sh` writes its geometry for the rofi search bar and boxes, the calendar, the tray drawer and dunst (`~/.cache/bspwn/bar.rasi` and `dunst/dunstrc.d/60-bar.conf`), so their positions need no hand edits. When the bar has a border, the launcher, the rofi boxes, the calendar and notifications copy its size and colour (critical notifications stay bright).
 

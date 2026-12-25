@@ -15,6 +15,7 @@ TARGET = HOME / ".local/share/bspwn/wallpaper.jpg"
 DEFAULT = Path(__file__).resolve().parents[2] / "assets/wallpaper/rippsec.png"
 DIRS = [DEFAULT.parent, HOME / "Pictures/wallpapers"]
 FOLDER_FILE = HOME / ".local/share/bspwn/wallpaper-folder"
+SOURCE_FILE = HOME / ".local/share/bspwn/wallpaper-source"  # which picture was chosen, for the "Current" badge
 SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 
@@ -49,6 +50,20 @@ def current():
     return TARGET if TARGET.is_file() else DEFAULT
 
 
+def current_source():
+    """The listed picture now in use, or None when the wallpaper was made or set some other way."""
+    if not TARGET.is_file():
+        return DEFAULT
+    try:
+        return Path(SOURCE_FILE.read_text().rstrip("\n"))
+    except FileNotFoundError:
+        return None
+
+
+def forget_source():
+    SOURCE_FILE.unlink(missing_ok=True)
+
+
 def _undercover():
     try:
         return (HOME / ".cache/bspwn-mode").read_text().strip() == "undercover"
@@ -60,6 +75,7 @@ def apply(source):
     """Use `source` as the wallpaper, or the bundled one when source is None. Returns a message."""
     if source is None or Path(source).resolve() == DEFAULT:
         TARGET.unlink(missing_ok=True)
+        forget_source()
     else:
         import gi
         gi.require_version("GdkPixbuf", "2.0")
@@ -75,6 +91,7 @@ def apply(source):
         tmp = TARGET.with_name("wallpaper.new")
         image.savev(str(tmp), "jpeg", ["quality"], ["95"])
         os.replace(tmp, TARGET)
+        SOURCE_FILE.write_text(f"{Path(source).resolve()}\n")
     return show()
 
 

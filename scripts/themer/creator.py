@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
-"""Wallpaper creator: coloured text on a flat background, with an optional frame around the screen.
+"""Wallpaper creator: one line of rich text on a flat, transparent or picture canvas, with an optional frame.
 
 themer create [options]     draw, save the design and set it as the wallpaper (themer create -h)
 
@@ -8,50 +8,106 @@ The design is kept in ~/.local/share/bspwn/wallpaper-design.json. Options change
 and the file can be edited by hand: `themer create` with no options draws it again.
 """
 import argparse
+import copy
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
+import spans as richtext
 import wallpaper
 
-DESIGN_FILE = Path.home() / ".local/share/bspwn/wallpaper-design.json"
+SHARE = Path.home() / ".local/share/bspwn"
+DESIGN_FILE = SHARE / "wallpaper-design.json"
+BASE_IMAGE = SHARE / "wallpaper-base"       # copy of the picture used as canvas
+MADE_STAMP = SHARE / "wallpaper-made"       # size and mtime of the last wallpaper drawn here
 DEFAULTS = {
-    "text": [["RippSec", "#d8dee9"], ["*", "#e06c75"]],
-    "font": "Atkinson Hyperlegible Mono",
-    "weight": "Regular",
-    "size": 100,
-    "background": "#111214",
-    "frame": "none",
-    "width": 2,
-    "gap": 6,
-    "margin": 40,
-    "frame_color": "#d8dee9",
+    "version": 2,
+    "text": "RippSec*",
+    "base_style": {"font": "Atkinson Hyperlegible Mono", "weight": "Regular", "size": 100, "color": "#d8dee9",
+                   "italic": False, "tracking": 0},
+    "spans": [{"start": 7, "end": 8, "color": "#e06c75"}],
+    "canvas": {"mode": "solid", "color": "#111214", "image": ""},
+    "frame": {"style": "none", "width": 2, "gap": 6, "margin": 40, "color": "#d8dee9"},
 }
 FRAMES = ("none", "single", "double")
-WEIGHTS = ("Regular", "Medium", "Bold")
-LIMITS = {"size": (8, 600), "width": (1, 200), "gap": (1, 200), "margin": (0, 400)}
-COLOR = re.compile(r"#[0-9a-fA-F]{6}")
+CANVASES = ("solid", "transparent", "image")
+WEIGHTS = tuple(richtext.WEIGHTS)
+LIMITS = {"size": (8, 600), "tracking": (-40, 120), "width": (1, 200), "gap": (1, 200), "margin": (0, 400)}
+
+
+def default():
+    return copy.deepcopy(DEFAULTS)
+
+
+def _whole(value, key):
+    low, high = LIMITS[key]
+    if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
+        raise ValueError(f"{key} must be a whole number from {low} to {high}")
+
+
+def _color(value):
+    if not isinstance(value, str) or not richtext.COLOR.fullmatch(value):
+        raise ValueError(f"not a #rrggbb colour: {value}")
 
 
 def check(design):
     """Return `design` if every value is usable, otherwise raise ValueError naming the bad one."""
-    unknown = set(design) - set(DEFAULTS)
-    if unknown:
-        raise ValueError(f"unknown setting: {', '.join(sorted(unknown))}")
-    if design["frame"] not in FRAMES:
-        raise ValueError(f"frame must be one of {', '.join(FRAMES)}")
-    if design["weight"] not in WEIGHTS:
+    for part in ("base_style", "canvas", "frame"):
+        if not isinstance(design.get(part), dict) or set(design[part]) != set(DEFAULTS[part]):
+            raise ValueError(f"{part} must hold exactly: {', '.join(DEFAULTS[part])}")
+    if set(design) != set(DEFAULTS):
+        raise ValueError(f"the design must hold exactly: {', '.join(DEFAULTS)}")
+    text = design["text"]
+    if not isinstance(text, str) or "\n" in text:
+        raise ValueError("text must be one line")
+    base, canvas, frame = design["base_style"], design["canvas"], design["frame"]
+    if base["weight"] not in WEIGHTS:
         raise ValueError(f"weight must be one of {', '.join(WEIGHTS)}")
-    for key, (low, high) in LIMITS.items():
-        if not isinstance(design[key], int) or not low <= design[key] <= high:
-            raise ValueError(f"{key} must be a whole number from {low} to {high}")
-    parts = design["text"]
+    if not isinstance(base["italic"], bool) or not isinstance(base["font"], str):
+        raise ValueError("font must be a name and italic true or false")
+    _whole(base["size"], "size")
+    _whole(base["tracking"], "tracking")
+    if canvas["mode"] not in CANVASES:
+        raise ValueError(f"canvas mode must be one of {', '.join(CANVASES)}")
+    if frame["style"] not in FRAMES:
+        raise ValueError(f"frame must be one of {', '.join(FRAMES)}")
+    for key in ("width", "gap", "margin"):
+        _whole(frame[key], key)
+    for color in (base["color"], canvas["color"], frame["color"]):
+        _color(color)
+    richtext.expand(text, design["spans"])
+    return design
+
+
+def from_parts(parts, fallback):
+    """(text, spans) from [["words", "#rrggbb"], ...]."""
+    text, spans = "", []
+    for words, color in parts:
+        _color(color)
+        if words and color.lower() != fallback.lower():
+            spans.append({"start": len(text), "end": len(text) + len(words), "color": color})
+        text += words
+    return text, spans
+
+
+def migrate(saved):
+    """A design written by the first version (text parts) in today's form."""
+    design = default()
+    base, canvas, frame = design["base_style"], design["canvas"], design["frame"]
+    for key in ("font", "weight", "size"):
+        base[key] = saved.get(key, base[key])
+    canvas["color"] = saved.get("background", canvas["color"])
+    for new, old in (("style", "frame"), ("width", "width"), ("gap", "gap"), ("margin", "margin"),
+                     ("color", "frame_color")):
+        frame[new] = saved.get(old, frame[new])
+    parts = saved.get("text", [["RippSec", "#d8dee9"], ["*", "#e06c75"]])
     if not isinstance(parts, list) or not all(isinstance(p, list) and len(p) == 2 for p in parts):
         raise ValueError('text must be a list of ["words", "#rrggbb"] pairs')
-    for color in [design["background"], design["frame_color"]] + [p[1] for p in parts]:
-        if not isinstance(color, str) or not COLOR.fullmatch(color):
-            raise ValueError(f"not a #rrggbb colour: {color}")
+    if parts:
+        base["color"] = parts[0][1]
+    design["text"], design["spans"] = from_parts(parts, base["color"])
     return design
 
 
@@ -60,27 +116,36 @@ def load():
     try:
         saved = json.loads(DESIGN_FILE.read_text())
     except FileNotFoundError:
-        saved = {}
+        return default()
     except json.JSONDecodeError as e:
         raise ValueError(f"{DESIGN_FILE} is not valid JSON: {e}") from e
     if not isinstance(saved, dict):
         raise ValueError(f"{DESIGN_FILE} must hold a JSON object")
-    return check({**DEFAULTS, **saved})
+    if "version" not in saved:
+        return check(migrate(saved))
+    design = default()
+    for key, value in saved.items():
+        if isinstance(design.get(key), dict) and isinstance(value, dict):
+            design[key].update(value)
+        else:
+            design[key] = value
+    return check(design)
 
 
-def font_file(family, weight):
-    """(path, face index) of exactly this family and weight; fontconfig substitutes are refused."""
-    out = subprocess.run(["fc-list", f":family={family}", "--format", "%{file}\t%{index}\t%{style}\n"],
+def save(design):
+    DESIGN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    DESIGN_FILE.write_text(json.dumps(design, indent=2) + "\n")
+
+
+def check_font(family, weight):
+    """Refuse fontconfig substitutes: the family must be installed and have roughly this weight."""
+    out = subprocess.run(["fc-list", f":family={family}", "--format", "%{style}\n"],
                          capture_output=True, text=True, check=True).stdout
-    faces = {}
-    for line in sorted(out.splitlines()):
-        path, index, styles = line.split("\t")
-        faces[styles.split(",")[0]] = (path, int(index or 0))
-    if not faces:
+    styles = {line.split(",")[0].replace(" ", "").lower() for line in out.splitlines() if line}
+    if not styles:
         raise ValueError(f"font not installed: {family}")
-    if weight not in faces:
-        raise ValueError(f"{family} has no {weight} style (it has: {', '.join(sorted(faces))})")
-    return faces[weight]
+    if weight == "Bold" and not any("bold" in s for s in styles):
+        raise ValueError(f"{family} has no Bold style (it has: {', '.join(sorted(styles))})")
 
 
 def screen_size():
@@ -91,46 +156,157 @@ def screen_size():
     return int(found[1]), int(found[2])
 
 
+def rgba(color):
+    values = [int(color[i:i + 2], 16) / 255 for i in range(1, len(color), 2)]
+    return (*values, 1.0) if len(values) == 3 else tuple(values)
+
+
+def _pango():
+    import gi
+    gi.require_version("Pango", "1.0")
+    gi.require_version("PangoCairo", "1.0")
+    from gi.repository import Pango, PangoCairo
+
+    return Pango, PangoCairo
+
+
+def _layout(cr, design, markup):
+    Pango, PangoCairo = _pango()
+    layout = PangoCairo.create_layout(cr)
+    PangoCairo.context_set_resolution(layout.get_context(), 72)  # 1 pt = 1 px
+    layout.context_changed()
+    desc = Pango.FontDescription()
+    desc.set_family(design["base_style"]["font"])
+    desc.set_absolute_size(design["base_style"]["size"] * Pango.SCALE)
+    layout.set_font_description(desc)
+    layout.set_markup(markup, -1)
+    return layout
+
+
+def draw_text(cr, design, size):
+    """The text, centred. Baseline shifts do not move the rest of the line."""
+    _, PangoCairo = _pango()
+    base, text = design["base_style"], design["text"]
+    if not text:
+        return
+    flat = [{k: v for k, v in span.items() if k != "dy"} for span in design["spans"]]
+    reference = _layout(cr, design, richtext.markup(text, base, flat))
+    ink, logical = reference.get_pixel_extents()
+    real = _layout(cr, design, richtext.markup(text, base, design["spans"]))
+    x = (size[0] - logical.width) / 2 - logical.x
+    baseline = size[1] / 2 - (ink.y + ink.height / 2) + reference.get_baseline() / 1024
+    cr.move_to(x, baseline - real.get_baseline() / 1024)
+    PangoCairo.show_layout(cr, real)
+
+
+def draw_frame(cr, frame, size):
+    if frame["style"] == "none":
+        return
+    width, height = size
+    line, margin = frame["width"], frame["margin"]
+    insets = [margin] if frame["style"] == "single" else [margin, margin + line + frame["gap"]]
+    if 2 * (insets[-1] + line) >= min(size):
+        raise ValueError("the frame does not fit the screen: lower margin, width or gap")
+    cr.set_source_rgba(*rgba(frame["color"]))
+    cr.set_line_width(line)
+    for inset in insets:
+        cr.rectangle(inset + line / 2, inset + line / 2, width - 2 * inset - line, height - 2 * inset - line)
+        cr.stroke()
+
+
+def _draw_picture(cr, path, size):
+    """Cover the canvas with the picture, as feh --bg-fill does."""
+    import cairo
+    import gi
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("GdkPixbuf", "2.0")
+    from gi.repository import Gdk, GdkPixbuf, GLib
+
+    try:
+        pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(path))
+    except GLib.Error as e:
+        raise ValueError(f"cannot read the canvas picture {path}: {e.message}") from e
+    scale = max(size[0] / pixbuf.get_width(), size[1] / pixbuf.get_height())
+    cr.save()
+    cr.translate((size[0] - pixbuf.get_width() * scale) / 2, (size[1] - pixbuf.get_height() * scale) / 2)
+    cr.scale(scale, scale)
+    Gdk.cairo_set_source_pixbuf(cr, pixbuf, 0, 0)
+    cr.get_source().set_filter(cairo.FILTER_GOOD)
+    cr.paint()
+    cr.restore()
+
+
 def render(design, size):
-    """The design as a Pillow image of `size` pixels."""
-    from PIL import Image, ImageDraw, ImageFont
+    """The design as a cairo ARGB32 surface of `size` pixels."""
+    import cairo
 
     check(design)
-    width, height = size
-    image = Image.new("RGB", size, design["background"])
-    draw = ImageDraw.Draw(image)
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, *size)
+    cr = cairo.Context(surface)
+    canvas = design["canvas"]
+    if canvas["mode"] == "solid":
+        cr.set_source_rgba(*rgba(canvas["color"]))
+        cr.paint()
+    elif canvas["mode"] == "image":
+        if not canvas["image"]:
+            raise ValueError("no canvas picture chosen")
+        _draw_picture(cr, canvas["image"], size)
+    draw_frame(cr, design["frame"], size)
+    check_font(design["base_style"]["font"], design["base_style"]["weight"])
+    draw_text(cr, design, size)
+    surface.flush()
+    return surface
 
-    if design["frame"] != "none":
-        line, margin = design["width"], design["margin"]
-        insets = [margin] if design["frame"] == "single" else [margin, margin + line + design["gap"]]
-        if 2 * (insets[-1] + line) >= min(size):
-            raise ValueError("the frame does not fit the screen: lower margin, width or gap")
-        for inset in insets:
-            draw.rectangle((inset, inset, width - 1 - inset, height - 1 - inset),
-                           outline=design["frame_color"], width=line)
 
-    parts = [(words, color) for words, color in design["text"] if words]
-    if parts:
-        path, index = font_file(design["font"], design["weight"])
-        font = ImageFont.truetype(path, design["size"], index=index)
-        # one baseline for all parts, centred on the ink of the whole line
-        _, top, _, bottom = draw.textbbox((0, 0), "".join(w for w, _ in parts), font=font, anchor="ls")
-        x = (width - sum(font.getlength(w) for w, _ in parts)) / 2
-        y = height / 2 - (top + bottom) / 2
-        for words, color in parts:
-            draw.text((x, y), words, font=font, fill=color, anchor="ls")
-            x += font.getlength(words)
-    return image
+def export(design, path, size):
+    """Write the design to `path`: PNG keeps transparency, anything else is flattened."""
+    surface = render(design, size)
+    path = Path(path)
+    if path.suffix.lower() == ".png":
+        surface.write_to_png(str(path))
+    else:
+        _save_jpeg(surface, path, design["canvas"]["color"])
+
+
+def _save_jpeg(surface, path, under):
+    from PIL import Image
+
+    size = surface.get_width(), surface.get_height()
+    image = Image.frombuffer("RGBa", size, bytes(surface.get_data()), "raw", "BGRa",
+                             surface.get_stride(), 1).convert("RGBA")
+    flat = Image.new("RGB", size, under[:7])
+    flat.paste(image, mask=image.getchannel("A"))
+    flat.save(path, "JPEG", quality=95, subsampling=0)  # no chroma subsampling: thin coloured lines stay sharp
+
+
+def _stamp(path):
+    info = path.stat()
+    return f"{info.st_size} {info.st_mtime_ns}"
+
+
+def snapshot_current():
+    """Copy the wallpaper in use, to draw on top of it. A wallpaper made here keeps the earlier copy."""
+    source = wallpaper.current()
+    try:
+        made_here = source == wallpaper.TARGET and MADE_STAMP.read_text() == _stamp(source)
+    except OSError:
+        made_here = False
+    if not (made_here and BASE_IMAGE.is_file()):
+        BASE_IMAGE.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, BASE_IMAGE)
+    return str(BASE_IMAGE)
 
 
 def apply(design, size=None):
     """Draw the design, make it the wallpaper and remember it. Returns a message."""
-    image = render(design, size or screen_size())
+    surface = render(design, size or screen_size())
     wallpaper.TARGET.parent.mkdir(parents=True, exist_ok=True)
     tmp = wallpaper.TARGET.with_name("wallpaper.new")
-    image.save(tmp, "JPEG", quality=95, subsampling=0)  # no chroma subsampling: thin coloured lines stay sharp
+    _save_jpeg(surface, tmp, design["canvas"]["color"])
     tmp.replace(wallpaper.TARGET)
-    DESIGN_FILE.write_text(json.dumps(design, indent=2) + "\n")
+    MADE_STAMP.write_text(_stamp(wallpaper.TARGET))
+    wallpaper.forget_source()
+    save(design)
     return wallpaper.show()
 
 
@@ -138,7 +314,7 @@ def apply(design, size=None):
 def _part(value):
     """'words' or 'words:#rrggbb'."""
     found = re.fullmatch(r"(.*):(#[0-9a-fA-F]{6})", value, re.S)
-    return [found[1], found[2]] if found else [value, DEFAULTS["text"][0][1]]
+    return [found[1], found[2]] if found else [value, DEFAULTS["base_style"]["color"]]
 
 
 def _resolution(value):
@@ -157,7 +333,9 @@ def cli(argv):
     ap.add_argument("--font", help="font family")
     ap.add_argument("--weight", choices=WEIGHTS)
     ap.add_argument("--size", type=int, help="text size in px")
-    ap.add_argument("--bg", dest="background", metavar="#rrggbb", help="background colour")
+    ap.add_argument("--bg", metavar="#rrggbb", help="solid background colour")
+    ap.add_argument("--transparent", action="store_true", help="no background (for --out to a PNG)")
+    ap.add_argument("--bg-image", metavar="FILE", help="draw on top of a picture")
     ap.add_argument("--frame", choices=FRAMES, help="frame around the screen")
     ap.add_argument("--width", type=int, help="line width in px (large values give a solid block border)")
     ap.add_argument("--gap", type=int, help="px between the two lines of a double frame")
@@ -170,149 +348,33 @@ def cli(argv):
     a = ap.parse_args(argv)
 
     try:
-        design = dict(DEFAULTS) if a.reset else load()
-        design.update({k: v for k, v in vars(a).items() if k in DEFAULTS and v is not None})
+        design = default() if a.reset else load()
+        base, canvas, frame = design["base_style"], design["canvas"], design["frame"]
+        for key in ("font", "weight", "size"):
+            if getattr(a, key) is not None:
+                base[key] = getattr(a, key)
+        if a.text is not None:
+            base["color"] = a.text[0][1]
+            design["text"], design["spans"] = from_parts(a.text, base["color"])
+        if a.bg:
+            canvas.update(mode="solid", color=a.bg)
+        if a.transparent:
+            canvas["mode"] = "transparent"
+        if a.bg_image:
+            canvas.update(mode="image", image=str(Path(a.bg_image).expanduser().resolve()))
+        for key, value in (("style", a.frame), ("width", a.width), ("gap", a.gap), ("margin", a.margin),
+                           ("color", a.frame_color)):
+            if value is not None:
+                frame[key] = value
         check(design)
         if a.show:
             print(f"# {DESIGN_FILE}")
             print(json.dumps(design, indent=2))
         elif a.out:
-            render(design, a.resolution or screen_size()).save(a.out)
+            export(design, a.out, a.resolution or screen_size())
             print(a.out)
         else:
             print(apply(design, a.resolution))
     except (OSError, ValueError, subprocess.CalledProcessError) as e:
         ap.exit(1, f"themer: {e}\n")
     return 0
-
-
-# ---------------------------------------------------------------- GUI tab
-def gui_page(window, families):
-    """The "Create" tab of the Themer window."""
-    import gi
-    gi.require_version("Gtk", "3.0")
-    gi.require_version("Gdk", "3.0")
-    gi.require_version("GdkPixbuf", "2.0")
-    from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
-
-    page = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16, margin=12)
-    try:
-        saved = load()
-        screen = screen_size()
-    except (OSError, ValueError, subprocess.CalledProcessError) as e:
-        page.pack_start(Gtk.Label(label=f"Wallpaper creator unavailable: {e}", wrap=True), True, True, 0)
-        return page
-
-    form = Gtk.Grid(column_spacing=10, row_spacing=6, valign=Gtk.Align.START)
-    preview = Gtk.Image()
-    status = Gtk.Label(xalign=0, wrap=True, max_width_chars=50)
-    rows = []  # (entry, colour button)
-    pending = [0]
-
-    def color_button(value):
-        rgba = Gdk.RGBA()
-        rgba.parse(value)
-        return Gtk.ColorButton(rgba=rgba)
-
-    def hex_of(button):
-        c = button.get_rgba()
-        return "#{:02x}{:02x}{:02x}".format(*(round(v * 255) for v in (c.red, c.green, c.blue)))
-
-    def spin(key):
-        widget = Gtk.SpinButton.new_with_range(*LIMITS[key], 1)
-        widget.set_value(saved[key])
-        return widget
-
-    def combo(names, active):
-        widget = Gtk.ComboBoxText()
-        for name in names if active in names else sorted([*names, active], key=str.lower):
-            widget.append(name, name)
-        widget.set_active_id(active)
-        return widget
-
-    def design():
-        return {"text": [[e.get_text(), hex_of(c)] for e, c in rows if e.get_text()],
-                "font": font.get_active_id(), "weight": weight.get_active_id(),
-                "size": size.get_value_as_int(), "background": hex_of(background),
-                "frame": frame.get_active_id(), "width": line.get_value_as_int(),
-                "gap": gap.get_value_as_int(), "margin": margin.get_value_as_int(),
-                "frame_color": hex_of(frame_color)}
-
-    def redraw():
-        pending[0] = 0
-        try:
-            image = render(design(), screen)
-        except (OSError, ValueError, subprocess.CalledProcessError) as e:
-            status.set_text(str(e))
-            return False
-        data = GLib.Bytes.new(image.tobytes())
-        full = GdkPixbuf.Pixbuf.new_from_bytes(data, GdkPixbuf.Colorspace.RGB, False, 8,
-                                               image.width, image.height, image.width * 3)
-        preview.set_from_pixbuf(full.scale_simple(520, round(520 * image.height / image.width),
-                                                  GdkPixbuf.InterpType.BILINEAR))
-        status.set_text("")
-        return False
-
-    def changed(*_):
-        if not pending[0]:
-            pending[0] = GLib.timeout_add(120, redraw)
-
-    text_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-
-    def add_text(words, color):
-        entry = Gtk.Entry(text=words, width_chars=18)
-        button = color_button(color)
-        entry.connect("changed", changed)
-        button.connect("color-set", changed)
-        box = Gtk.Box(spacing=6)
-        box.pack_start(entry, True, True, 0)
-        box.pack_start(button, False, False, 0)
-        text_box.pack_start(box, False, False, 0)
-        box.show_all()
-        rows.append((entry, button))
-
-    for words, color in saved["text"]:
-        add_text(words, color)
-    while len(rows) < 2:
-        add_text("", DEFAULTS["text"][0][1])
-    more = Gtk.Button(label="Add text part")
-    more.connect("clicked", lambda *_: add_text("", DEFAULTS["text"][0][1]))
-
-    font = combo(families, saved["font"])
-    weight = combo(list(WEIGHTS), saved["weight"])
-    size = spin("size")
-    background = color_button(saved["background"])
-    frame = combo(list(FRAMES), saved["frame"])
-    line, gap, margin = spin("width"), spin("gap"), spin("margin")
-    frame_color = color_button(saved["frame_color"])
-    for widget, signal in ((font, "changed"), (weight, "changed"), (frame, "changed"), (size, "value-changed"),
-                           (line, "value-changed"), (gap, "value-changed"), (margin, "value-changed"),
-                           (background, "color-set"), (frame_color, "color-set")):
-        widget.connect(signal, changed)
-
-    fields = (("Text", text_box), ("", more), ("Font", font), ("Weight", weight), ("Text size (px)", size),
-              ("Background", background), ("Frame", frame), ("Line width (px)", line),
-              ("Double line gap (px)", gap), ("Frame margin (px)", margin), ("Frame colour", frame_color))
-    for row, (label, widget) in enumerate(fields):
-        form.attach(Gtk.Label(label=label, xalign=0), 0, row, 1, 1)
-        form.attach(widget, 1, row, 1, 1)
-
-    def on_apply(_button):
-        try:
-            status.set_text(apply(design(), screen))
-        except (OSError, ValueError, subprocess.CalledProcessError) as e:
-            status.set_text(f"Could not set it: {e}")
-
-    button = Gtk.Button(label="Set as wallpaper", halign=Gtk.Align.START)
-    button.get_style_context().add_class("suggested-action")
-    button.connect("clicked", on_apply)
-
-    scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True)
-    scroll.add(form)
-    right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-    for widget in (preview, button, status):
-        right.pack_start(widget, False, False, 0)
-    page.pack_start(scroll, False, False, 0)
-    page.pack_start(right, True, True, 0)
-    redraw()
-    return page

@@ -562,10 +562,17 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 
 ![themer](screenshots/themer.png)
 
-`themer` lists every installed GTK and icon theme, restyles its own window as you click, and **Apply** (`Ctrl+Enter`) makes it live everywhere.
-Headless: `themer --gtk NAME --icons NAME`, `themer --list`, `themer --current`.
+`themer` has five tabs (`Ctrl+1` … `Ctrl+5`). What you change is staged: **Apply Changes** (`Ctrl+Enter`) writes it, **Revert Preview** drops it.
 
-The **Bar** tab sets the gap around the screen (screen edge to the bar and windows; `OUTER_GAP` in `modes/cockpit.conf`) and the gap between two polybar islands (`ISLAND_GAP` in `polybar/launch.sh`): `themer --outer-gap N --island-gap N`, 8 px each.
+| Tab | What it does |
+| --- | --- |
+| Themes | GTK themes, icon themes and saved pairs, previewed on a mock desktop |
+| Fonts | global defaults, and per component rows that inherit them or keep their own |
+| Wallpaper | pick a picture; click stages it, double-click sets it |
+| Create | typeset a text wallpaper, style single letters, export PNG |
+| Bar | gaps, height, radius, frame and colours of polybar |
+
+Headless: `themer --gtk NAME --icons NAME`, `themer --list`, `themer --current`, `themer --outer-gap N --island-gap N`, `themer create -h`.
 
 The drop-downs follow the bar: `polybar/launch.sh` writes its geometry for the rofi search bar and boxes, the calendar, the tray drawer and dunst (`~/.cache/bspwn/bar.rasi` and `dunst/dunstrc.d/60-bar.conf`), so their positions need no hand edits. When the bar has a border, the launcher, the rofi boxes, the calendar and notifications copy its size and colour (critical notifications stay bright).
 
