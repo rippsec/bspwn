@@ -14,6 +14,7 @@ If you change the level yourself (Fn+Space) it is respected and counts as activi
 
   kbd-backlight.py          run the daemon (started from bspwm/start; single instance)
 """
+import fcntl
 import os
 import select
 import signal
@@ -29,7 +30,8 @@ WATCH_CMD = ["stdbuf", "-oL", "xinput", "test-xi2", "--root"]
 FALLBACK_IDLE_MS = 700       # without xinput: input newer than this counts as typing
 # Reading the LED asks the firmware (about 1 ms of CPU) and pointer motion sends hundreds of events a second, so the loop
 # is paced: events that arrive meanwhile wait in the pipe. A key that lights a dark keyboard is still handled at once.
-PACE_LIT, PACE_DARK = 0.5, 0.1     # shortest time between two passes, in seconds
+PACE_LIT, PACE_DARK = 1.0, 0.1     # shortest time between two passes, in seconds
+PIPE_SIZE = 1 << 20                # room for the events of a 1000 Hz mouse between two passes
 CHECK_LIT, CHECK_DARK = 2.0, 5.0   # without input: how often to look for Fn+Space and the lid
 
 
@@ -99,13 +101,17 @@ class KeyWatcher:
                 self.retry_at = time.monotonic() + 30
                 time.sleep(timeout)
                 return None
+            try:
+                fcntl.fcntl(self.proc.stdout, fcntl.F_SETPIPE_SZ, PIPE_SIZE)
+            except OSError:
+                pass                                           # over the system limit: keep the default size
         ready, _, _ = select.select([self.proc.stdout], [], [], timeout)
         if not ready:
             if self.proc.poll() is not None:
                 self.proc, self.retry_at = None, time.monotonic() + 5
                 return None
             return False
-        data = os.read(self.proc.stdout.fileno(), 65536)
+        data = os.read(self.proc.stdout.fileno(), PIPE_SIZE)     # everything that is waiting
         if not data:                                           # xinput died (X restarted?): retry shortly
             self.proc.wait()
             self.proc, self.retry_at = None, time.monotonic() + 5
