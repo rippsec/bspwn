@@ -1,5 +1,6 @@
 #!/bin/bash
 # Cockpit polybar: three floating islands (see config.ini)
+cd "$HOME" || exit 1   # the bar and its scripts keep this folder: never one that may be deleted
 CFG="$HOME/.config/polybar/config.ini"
 # Spacing in px (also set by `themer --outer-gap N --island-gap N` or its Bar tab).
 # The screen edge gap is OUTER_GAP in the mode profile: the windows use it too.
