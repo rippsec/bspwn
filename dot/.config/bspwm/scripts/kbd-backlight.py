@@ -27,6 +27,10 @@ import powerlib as pl  # noqa: E402
 
 WATCH_CMD = ["stdbuf", "-oL", "xinput", "test-xi2", "--root"]
 FALLBACK_IDLE_MS = 700       # without xinput: input newer than this counts as typing
+# Reading the LED asks the firmware (about 1 ms of CPU) and pointer motion sends hundreds of events a second, so the loop
+# is paced: events that arrive meanwhile wait in the pipe. A key that lights a dark keyboard is still handled at once.
+PACE_LIT, PACE_DARK = 0.5, 0.1     # shortest time between two passes, in seconds
+CHECK_LIT, CHECK_DARK = 2.0, 5.0   # without input: how often to look for Fn+Space and the lid
 
 
 def is_activity(chunk, pointer=False):
@@ -73,8 +77,8 @@ class Kbd:
     def wait(self, now, cur, timeout):
         """How long the loop may block before something needs re-checking (events interrupt it anyway)."""
         if cur > 0 and timeout > 0:
-            return max(0.05, min(1.0, self.last_key + timeout - now))
-        return 1.0
+            return max(0.05, min(CHECK_LIT, self.last_key + timeout - now))
+        return CHECK_DARK
 
 
 class KeyWatcher:
@@ -128,7 +132,8 @@ def main():
         return 0
     watcher, idle = KeyWatcher(), pl.XIdle()
     kbd = Kbd(time.monotonic())
-    kbd.prev = pl.led_get(led)
+    cur = kbd.prev = pl.led_get(led)
+    led_max = pl.led_max(led)
     timeout, level, pointer, refreshed = 5, 1, False, 0.0
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))      # so `finally` runs when the daemon is stopped
     try:
@@ -137,20 +142,27 @@ def main():
             if now - refreshed > 5:                            # config / AC state change rarely: read every 5 s
                 c = pl.conf()
                 timeout = int(c["KBD_IDLE_AC"] if pl.ac_online() else c["KBD_IDLE_BAT"])
-                level = min(int(c["KBD_LEVEL"]), pl.led_max(led))
+                level = min(int(c["KBD_LEVEL"]), led_max)
                 pointer = c["KBD_WAKE_POINTER"] == "1"
                 refreshed = now
-            cur = pl.led_get(led)
-            activity = watcher.poll(kbd.wait(now, cur, timeout), pointer)
+            wait = kbd.wait(now, cur, timeout)
+            if watcher.proc is None:                           # starting, or no xinput: idle time must be sampled often
+                wait = min(wait, FALLBACK_IDLE_MS / 1000)
+            activity = watcher.poll(wait, pointer)
             if activity is None:                               # no xinput: use X idle time instead
                 ms = idle.ms()
                 activity = ms is not None and ms < FALLBACK_IDLE_MS
-            now = time.monotonic()
+            started, now = now, time.monotonic()
             if activity:
                 kbd.key(now)
-            new = kbd.step(now, pl.led_get(led), timeout, pl.lid_closed(), level)
+            cur = pl.led_get(led)
+            new = kbd.step(now, cur, timeout, pl.lid_closed(), level)
             if new is not None:
-                pl.led_set(led, min(new, pl.led_max(led)))
+                cur = min(new, led_max)
+                pl.led_set(led, cur)
+            rest = (PACE_LIT if cur > 0 else PACE_DARK) - (time.monotonic() - started)
+            if rest > 0:
+                time.sleep(rest)
     finally:
         watcher.close()
         if pl.led_get(led) == 0 and kbd.prev > 0:              # stopping the daemon gives the keyboard its light back

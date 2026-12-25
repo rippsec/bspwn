@@ -600,9 +600,9 @@ class KbdTest(unittest.TestCase):
 
     def test_wait_is_short_only_while_lit(self):
         k = kb.Kbd(0.0); k.key(10.0)
-        self.assertAlmostEqual(k.wait(12.0, 1, 5), 1.0)
-        self.assertAlmostEqual(k.wait(14.5, 1, 5), 0.5)
-        self.assertEqual(k.wait(20.0, 0, 5), 1.0)
+        self.assertAlmostEqual(k.wait(12.0, 1, 5), kb.CHECK_LIT)
+        self.assertAlmostEqual(k.wait(14.5, 1, 5), 0.5)                         # never past the moment it turns off
+        self.assertEqual(k.wait(20.0, 0, 5), kb.CHECK_DARK)
 
     def test_only_keyboard_events_count_by_default(self):
         key = "EVENT type 13 (RawKeyPress)\n    device: 12"
