@@ -1,0 +1,110 @@
+# dunst: notifications in the cockpit palette. Every option: man 5 dunst.
+# Colours must be quoted, otherwise "#" starts a comment.
+
+# ── Global ──────────────────────────────────────────────────
+
+[global]
+    # --- Placement ---
+    monitor = 0
+    # overrides monitor
+    follow = none
+    width = 250
+    # max height of one notification, frame excluded
+    height = 250
+    origin = top-right
+    offset = (16, 40)
+    # 0 = auto-detect
+    scale = 1
+    # 0 = no limit
+    notification_limit = 0
+
+    # --- Progress bar (hint: -h int:value:N) ---
+    progress_bar = true
+    progress_bar_height = 25
+    progress_bar_frame_width = 0
+    progress_bar_min_width = 150
+    progress_bar_max_width = 300
+
+    # --- Look ---
+    indicate_hidden = yes
+    transparency = 0
+    separator_height = 1
+    padding = 10
+    horizontal_padding = 10
+    text_icon_padding = 0
+    frame_width = 0
+    frame_color = "#2a2b30"
+    separator_color = frame
+    corner_radius = 0
+    sort = yes
+    # keep notifications while idle longer than this (s)
+    idle_threshold = 120
+
+    # --- Text ---
+    font = Aptos Mono Bold 11
+    line_height = 1
+    markup = full
+    # body, then summary
+    format = "%b%s"
+    alignment = left
+    vertical_alignment = center
+    show_age_threshold = 60
+    ellipsize = middle
+    ignore_newline = no
+    stack_duplicates = false
+    hide_duplicate_count = false
+    show_indicators = yes
+
+    # --- Icons ---
+    icon_position = left
+    min_icon_size = 0
+    max_icon_size = 64
+    icon_path = /usr/share/icons/gnome/16x16/status/:/usr/share/icons/gnome/16x16/devices/
+
+    # --- History ---
+    sticky_history = yes
+    history_length = 20
+
+    # --- Misc ---
+    dmenu = /usr/bin/dmenu -p dunst:
+    browser = /usr/bin/firefox -new-tab
+    always_run_script = true
+    title = Dunst
+    class = Dunst
+    ignore_dbusclose = false
+    # Wayland only
+    force_xwayland = false
+    # legacy multi-monitor; breaks follow on layout changes
+    force_xinerama = false
+
+    # --- Mouse ---
+    mouse_left_click = close_current
+    mouse_middle_click = do_action, close_current
+    mouse_right_click = close_all
+
+[experimental]
+    per_monitor_dpi = false
+
+# ── Urgency colours ─────────────────────────────────────────
+
+[urgency_low]
+    background = "#111214"
+    foreground = "#8e9099"
+    highlight = "#b0ada7"
+    timeout = 5
+
+[urgency_normal]
+    background = "#111214"
+    foreground = "#e6e3dd"
+    frame_color = "#f2efe9"
+    highlight = "#f2efe9"
+    timeout = 9
+
+[urgency_critical]
+    background = "#111214"
+    foreground = "#ffffff"
+    frame_color = "#ffffff"
+    highlight = "#ffffff"
+    timeout = 30
+
+# vim: ft=cfg

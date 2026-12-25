@@ -1,0 +1,124 @@
+/*
+ * launch.rasi — Super+R launcher: a search bar that takes the place of the
+ * polybar (same height / top offset / full width, same translucent #111214).
+ * Apps run along it horizontally. Selected = soft grey block + accent underline;
+ * typed matches = bold + underline, so nothing is ever white-on-white.
+ * Colours come from shared/colors.rasi.
+ */
+configuration {
+    terminal:            "kitty";
+    run-shell-command:   "{terminal} -e {cmd}";
+    modi:                "drun,run";
+    show-icons:          true;
+    icon-theme:          "Flat-Remix-Black-Dark";
+    display-drun:        "󰍉";
+    display-run:         "";
+    drun-display-format: "{name}";
+    kb-cancel:           "Escape,Control+g,Control+bracketleft";
+}
+
+@import "shared/colors.rasi"
+
+* {
+    /* ===================== User Config ===================== */
+    icon-size:  14px;
+    font:       "Aptos Mono Bold 10";   /* 10 pt: an entry (text + 1 px underline) must fit the 20 px bar or rofi hides it */
+    /* ======================================================= */
+
+    dim:      #6f7178;
+    sel-bg:   #f2efe91c;
+    background-color: transparent;
+    text-color:       @foreground;
+}
+
+/* bar geometry: fallbacks, then the real values */
+* { bar-top: 8px; bar-height: 26px; bar-width: 1350px; row-pad: 4px 12px; frame: 0px; frame-col: #111214; }
+@import "~/.cache/bspwn/bar.rasi"   /* real values, written by polybar/launch.sh */
+
+window {
+    transparency:     "real";
+    location:         north;
+    anchor:           north;
+    width:            @bar-width;
+    height:           @bar-height;
+    x-offset:         0px;
+    y-offset:         @bar-top;
+    border:           @frame;
+    border-color:     @frame-col;
+    border-radius:    0px;
+    padding:          0px;
+    background-color: #111214ff;
+    children:         [ horibox ];
+}
+
+horibox {
+    orientation: horizontal;
+    spacing:     0px;
+    padding:     0px 8px;
+    children:    [ prompt, entry, listview ];
+}
+
+prompt {
+    font:           "Symbols Nerd Font Mono 12";
+    padding:        0px 10px 0px 6px;
+    text-color:     @dim;
+    vertical-align: 0.5;
+}
+
+entry {
+    expand:            false;
+    width:             14em;
+    padding:           0px 10px 0px 0px;
+    placeholder:       "run";
+    placeholder-color: @dim;
+    cursor-color:      @selected;
+    text-color:        @selected;
+    vertical-align:    0.5;
+}
+
+listview {
+    layout:        horizontal;
+    lines:         100;
+    columns:       1;
+    cycle:         true;
+    dynamic:       true;
+    scrollbar:     false;
+    fixed-height:  false;
+    spacing:       0px;
+    padding:       0px;
+}
+
+element {
+    padding:       @row-pad;
+    spacing:       8px;
+    border:        0px 0px 1px 0px;
+    border-color:  transparent;
+    border-radius: 0px;
+    cursor:        pointer;
+    orientation:   horizontal;
+}
+
+element-icon {
+    size:             @icon-size;
+    vertical-align:   0.5;
+    background-color: transparent;
+    cursor:           inherit;
+}
+
+element-text {
+    text-color:     inherit;
+    highlight:      bold underline;      /* matches: bold + underline, keeps the colour */
+    vertical-align: 0.5;
+    cursor:         inherit;
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color:       @foreground;
+}
+
+element selected.normal {
+    background-color: @sel-bg;
+    text-color:       @selected;
+    border-color:     @selected;
+}

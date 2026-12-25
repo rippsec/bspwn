@@ -1,0 +1,82 @@
+#! /bin/sh
+# bspwmrc: environment, look, rules; autostart lives in ./start.
+
+# ── Environment ─────────────────────────────────────────────
+
+# fix java apps
+wmname LG3D &
+export _JAVA_AWT_WM_NONREPARENTING=1
+
+export XDG_CURRENT_DESKTOP=bspwm # or "KDE" if needed for some apps
+export XDG_DATA_DIRS="/usr/share:/usr/local/share:$HOME/.local/share"
+export QT_QPA_PLATFORMTHEME="qt5ct"
+# GTK theme is NOT forced via $GTK_THEME (it would override XSETTINGS and block live mode switching);
+# scripts/mode.sh sets it live through xsettingsd/gsettings.
+
+# VA-API hardware video decode (Intel iHD driver): Firefox and Chromium decode on the GPU
+export LIBVA_DRIVER_NAME=iHD
+export LIBVA_DRI3_DISABLE=0
+
+export DEBIAN_FRONTEND=noninteractive   # apt without dialogs
+
+# flatpak
+export XDG_DATA_DIRS=/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share:$XDG_DATA_DIRS
+
+# ── Desktops & look ─────────────────────────────────────────
+
+bspc monitor -d 1 2 3 4 5 6 7 8 9 0
+
+# cockpit palette (monochrome): #808080 on the focused window (same grey as the tmux split lines), dimmer #55575e on the others.
+# The cockpit profile then sets a 9 px border that scripts/double-border.py paints as a 1 px line + 8 px inner gap.
+bspc config focused_border_color  "#808080"
+bspc config active_border_color   "#55575e"
+bspc config normal_border_color   "#55575e"
+bspc config presel_feedback_color "#c9c6c0"
+
+bspc config border_width 1
+bspc config window_gap 8
+bspc config split_ratio 0.52
+bspc config borderless_monocle true
+bspc config gapless_monocle true
+
+# ── Behavior ────────────────────────────────────────────────
+
+bspc config pointer_modifier mod4         # Super + mouse:
+bspc config pointer_action1 move          #   left drag moves
+bspc config pointer_action3 resize_corner #   right drag resizes by corner
+
+bspc config center_pseudo_tiled false
+bspc config honor_size_hints true
+
+# ── Window rules ────────────────────────────────────────────
+
+bspc rule -a "jadx-gui" state=floating
+bspc rule -a "Zathura" state=tiled
+bspc rule -a "Maltego state"=floating   # FLAG: quoting makes the class "Maltego state=floating" (no state set)
+bspc rule -a "tk" state=floating
+bspc rule -a "Tk" state=floating
+bspc rule -a "megasync" state=tiled
+bspc rule -a "Burp Suite Community Edition" state=floating
+bspc rule -a "burp-StartBurp" title="Settings" state=floating
+bspc rule -a "Xfce4-notes" state=floating sticky=on rectangle=400x400
+bspc rule -a "org.xfce.mousepad" state=floating rectangle=900x600+350+150
+bspc rule -a "Sxiv" state=floating
+bspc rule -a "sxiv" state=floating
+
+# ── X settings & autostart ──────────────────────────────────
+
+# cursor theme: ~/.icons, selected in ~/.Xresources
+xrdb -merge ~/.Xresources
+# panels under 1500 px wide are less dense than the 1600x900 one: scale rofi fonts (rofi only; pt -> px at 82 dpi instead of 96)
+_sw=$(xrandr --current 2>/dev/null | sed -nE 's/.* connected (primary )?([0-9]+)x[0-9]+\+0\+0.*/\2/p' | head -1)
+[ -n "$_sw" ] && [ "$_sw" -lt 1500 ] && echo 'rofi.dpi: 82' | xrdb -merge
+xsetroot -cursor_name left_ptr
+gsettings set org.gnome.desktop.interface cursor-theme 'Adwaita'
+gsettings set org.gnome.desktop.interface cursor-size 24
+
+vibrant-cli eDP-1 0.5
+
+# manage the windows left by a previous window manager (xfwm4 in undercover mode, see scripts/session.sh)
+bspc wm --adopt-orphans
+
+$HOME/.config/bspwm/start

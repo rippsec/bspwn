@@ -1,0 +1,10 @@
+/* ~/.config/rofi/lhost.rasi */
+@import "shared/pentest-input.rasi"
+
+* {
+    lines:      6;
+}
+
+entry {
+    placeholder: "???.???.???.???";
+}
