@@ -30,6 +30,7 @@ window.studio textview { font-family: "IBM Plex Mono"; }
 .wordmark { font-style: italic; font-size: 30px; font-weight: 500; }
 .wordmark-dot { color: @accent_primary; font-size: 30px; }
 .stamp { font-size: 10px; color: @muted; border: 1px solid @rule; padding: 2px 8px; }
+window.studio .nav.tight { padding-left: 6px; padding-right: 6px; }
 .readout { font-size: 11px; color: @muted; }
 .eyebrow { font-size: 10px; font-weight: 600; color: @muted; letter-spacing: 2px; }
 .heading { font-size: 21px; font-weight: 500; }

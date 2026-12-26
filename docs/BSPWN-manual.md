@@ -563,7 +563,7 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 
 ![themer](screenshots/themer.png)
 
-`themer` has eight tabs (`Ctrl+1` … `Ctrl+8`). What you change is staged: **Apply Changes** (`Ctrl+Enter`) writes it, **Revert Preview** drops it.
+`themer` has eight tabs (`Ctrl+1` … `Ctrl+8`). What you change is staged: **Apply Changes** (`Ctrl+Enter`) writes it, **Revert Preview** drops it. In a narrow (tiled) window the top row shortens itself and the page scrolls sideways.
 
 | Tab | What it does |
 | --- | --- |

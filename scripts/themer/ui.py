@@ -75,7 +75,7 @@ def button(text, action, *classes, **props):
 
 
 def scrolled(child, **props):
-    widget = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, **props)
+    widget = Gtk.ScrolledWindow(**{"hscrollbar_policy": Gtk.PolicyType.NEVER, **props})
     widget.add(child)
     return widget
 

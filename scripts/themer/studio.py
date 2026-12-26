@@ -7,7 +7,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("PangoCairo", "1.0")
-from gi.repository import Gdk, Gtk, Pango  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 import palette  # noqa: E402
 import store  # noqa: E402
@@ -38,22 +38,27 @@ class Studio:
         self.window.set_icon_name("preferences-desktop-theme")
         self.window.set_default_size(1240, 690)
 
-        self.stack = Gtk.Stack()
+        self.stack = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
         self.pages, self.builders = {}, self._builders(themer)
         self.shown = set()
         for key, _title in PAGES:
             holder = ui.box(spacing=0, margin=12)
             self.stack.add_named(holder, key)
         backdrop = ui.add_class(Gtk.EventBox(), "backdrop")
-        backdrop.add(self.stack)
+        # a tiled window can be narrower than a page: the page scrolls, the top row and Apply stay in view
+        backdrop.add(ui.scrolled(self.stack, hscrollbar_policy=Gtk.PolicyType.AUTOMATIC))
 
         root = ui.box(vertical=True, spacing=0)
-        root.pack_start(self._masthead(), False, False, 0)
+        root.pack_start(ui.scrolled(self._masthead(), hscrollbar_policy=Gtk.PolicyType.EXTERNAL,
+                                    vscrollbar_policy=Gtk.PolicyType.NEVER), False, False, 0)
         root.pack_start(backdrop, True, True, 0)
         root.pack_start(self._stagebar(), False, False, 0)
         self.window.add(root)
         self.window.connect("key-press-event", self._key)
         self.window.show_all()
+        # after the running layout pass: showing or hiding a widget inside it would be ignored
+        self.window.connect("size-allocate", lambda *_: GLib.idle_add(self._fit))
+        self._fit()
         self._staged_changed()
         self.goto(page)
 
@@ -81,13 +86,16 @@ class Studio:
     def _masthead(self):
         mark = ui.box(ui.label("Themer", "wordmark"), ui.label("*", "wordmark-dot"), spacing=1)
         nav = ui.box(spacing=2, valign=Gtk.Align.END)
-        self.nav = {}
+        self.nav, self.titles, self.numbers = {}, {}, {}
         first = None
         for number, (key, title) in enumerate(PAGES, start=1):
             item = Gtk.RadioButton.new_from_widget(first)
             item.set_mode(False)
             first = first or item
-            item.add(ui.box(ui.label(f"{number:02}", "nav-number", yalign=0), ui.label(title), spacing=5))
+            self.titles[key] = ui.label(title)
+            self.numbers[key] = ui.label(f"{number:02}", "nav-number", yalign=0)
+            item.add(ui.box(self.numbers[key], self.titles[key], spacing=5))
+            item.set_tooltip_text(f"{title} (Ctrl+{number})")
             ui.add_class(item, "nav")
             item.connect("toggled", lambda w, k=key: w.get_active() and self.goto(k))
             self.nav[key] = item
@@ -100,7 +108,34 @@ class Studio:
         head.pack_start(nav, False, False, 0)
         head.pack_end(modes, False, False, 0)
         head.pack_end(stamp, False, False, 0)
+        self.head, self.mark, self.stamp, self.modes = head, mark, stamp, modes
+        self.level, self.needs = 0, []
         return head
+
+    def _compact(self, level):
+        """What the top row leaves out: 1 the stamp, 2 the tab numbers, 3 the wordmark, 4 the names of the other tabs
+        (their numbers come back), 5 the Ink and Paper switch."""
+        self.level = level
+        self.stamp.set_visible(level < 1)
+        self.mark.set_visible(level < 3)
+        self.modes.set_visible(level < 5)
+        for key, item in self.nav.items():
+            context = item.get_style_context()
+            context.add_class("tight") if level > 1 else context.remove_class("tight")
+            self.numbers[key].set_visible(level < 2 or level > 3 and not item.get_active())
+            self.titles[key].set_visible(level < 4 or item.get_active())
+
+    def _fit(self, *_):
+        """Leave out as little as the window's width allows."""
+        if not self.needs:  # measured, not guessed: the width depends on the font settings
+            for level in range(6):
+                self._compact(level)
+                self.needs.append(self.head.get_preferred_width()[0])
+        width = self.window.get_allocated_width()
+        level = next((i for i, need in enumerate(self.needs) if need <= width), 5)
+        if level != self.level:
+            self._compact(level)
+        return False
 
     def _set_mode(self, mode):
         self.mode = mode
@@ -150,6 +185,7 @@ class Studio:
         if key in self.pages:
             self.pages[key].on_show()
         self.nav[key].set_active(True)
+        self._compact(self.level)
 
     def say(self, text, error=False):
         self.message.set_text(text)

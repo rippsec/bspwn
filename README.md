@@ -287,7 +287,7 @@ cut off instead of switching to the internal one (which works fine on its own, t
 ### Themes
 
 `themer` (installed to `~/.local/bin/themer`, also in the app menu) is the desktop's control window: eight tabs (`Ctrl+1` … `Ctrl+8`), an **Ink** (dark) and a **Paper** (light) look, and one bar at the bottom for all of them.
-Changes are only **staged** while you make them; **Apply Changes** (`Ctrl+Enter`) writes them and **Revert Preview** drops them. `Esc` closes without applying.
+Changes are only **staged** while you make them; **Apply Changes** (`Ctrl+Enter`) writes them and **Revert Preview** drops them. `Esc` closes without applying. In a narrow (tiled) window the top row shortens itself and the page scrolls sideways.
 
 ![themer](docs/screenshots/themer.png)
 
