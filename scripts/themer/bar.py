@@ -123,12 +123,21 @@ def apply(values, look=None):
         changes.append((path, text))
     if look:
         changes.append((_config(), _styled(_config().read_text(), look)))
+    # a taller or shorter bar moves the windows below it
+    before, look = style(), look or {}
+    taller = sum((look[k] - before[k]) * n for k, n in (("height", 1), ("border-size", 2)) if k in look)
+    if taller:
+        profile = _profile()
+        text = next((t for p, t in changes if p == profile), None) or profile.read_text()
+        changes = [c for c in changes if c[0] != profile]
+        changes.append((profile, re.sub(r"^TOP_PAD=(-?\d+)", lambda m: f"TOP_PAD={int(m[1]) + taller}", text,
+                                        flags=re.M)))
     for path, text in changes:
         path.write_text(text)  # in place: symlinks and the executable bit stay
     done = " ".join(f"{k}={v}" for k, v in {**values, **(look or {})}.items())
     if subprocess.run(["pgrep", "-x", "polybar"], capture_output=True).returncode != 0:
         return f"{done} saved; polybar is not running."
     # the windows move too: re-apply the mode (it restarts the bar); else only the bar changed
-    cmd = [str(CFG / "bspwm/scripts/mode.sh"), "apply"] if "OUTER_GAP" in values else [str(LAUNCH)]
+    cmd = [str(CFG / "bspwm/scripts/mode.sh"), "apply"] if "OUTER_GAP" in values or taller else [str(LAUNCH)]
     subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return f"{done} applied."

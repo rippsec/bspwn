@@ -124,7 +124,8 @@ Each mode is a profile in `dot/.config/bspwm/modes/*.conf` (theme names, wallpap
 > | `PANEL` | `polybar` or `tint2` |
 > | `FLOATING` | `1` = new windows float, `0` = tiling |
 > | `GAP` | space between windows, in px |
-> | `BORDER`, `DOUBLE_BORDER`, `BORDER_GAP_COLOR` | window frame: `BORDER=9` with `DOUBLE_BORDER=1` = 1 px line + 8 px inner gap |
+> | `BORDER`, `BORDER_LINE`, `DOUBLE_BORDER`, `BORDER_GAP_COLOR` | window frame: `BORDER=9`, `BORDER_LINE=1` with `DOUBLE_BORDER=1` = 1 px line + 8 px inner gap |
+> | `PRESEL_COLOR` | area where the next window will open (preselection) |
 > | `FOCUSED_COLOR`, `ACTIVE_COLOR`, `NORMAL_COLOR` | frame line colours (focused / other windows) |
 > | `GTK_THEME_NAME`, `ICON_THEME`, `CURSOR_THEME`, `UI_FONT`, `COLOR_SCHEME` | look of the apps (`themer` writes these) |
 > | `WALLPAPER` | background image |
@@ -134,7 +135,7 @@ Each mode is a profile in `dot/.config/bspwm/modes/*.conf` (theme names, wallpap
 >
 > Power, battery and compositor on/off are in `dot/.config/bspwm/power.conf`. Undercover mode has the same keys in `modes/undercover.conf`.
 
-Cockpit windows have a **double border**: a 1 px line (`#808080` focused, `#55575e` unfocused) and an 8 px inner gap in the terminal background colour, so every window looks padded. bspwm draws one solid border; `scripts/double-border.py` repaints it as a two-band X border pixmap after each bspwm event (idle: no CPU; no subprocess per event; bursts coalesced; bspwm's own border colours are the gap colour, so focus changes do not flash). Profile keys: `BORDER=9` (line + gap), `DOUBLE_BORDER=1`, `BORDER_GAP_COLOR`. Set `DOUBLE_BORDER=0` and `BORDER=1` for a plain 1 px border.
+Cockpit windows have a **double border**: a 1 px line (`#808080` focused, `#55575e` unfocused) and an 8 px inner gap in the terminal background colour, so every window looks padded. bspwm draws one solid border; `scripts/double-border.py` repaints it as a two-band X border pixmap after each bspwm event (idle: no CPU; no subprocess per event; bursts coalesced; bspwm's own border colours are the gap colour, so focus changes do not flash). Profile keys: `BORDER=9` (line + gap), `BORDER_LINE=1` (the line), `DOUBLE_BORDER=1`, `BORDER_GAP_COLOR`. Set `DOUBLE_BORDER=0` and `BORDER=1` for a plain 1 px border.
 In the **bspwn** login session (`/usr/local/bin/bspwn-session` -> `scripts/session.sh`) undercover swaps bspwm for **xfwm4** (`WM=xfwm4`), so windows get real Windows-10 frames; the switch keeps all windows open and bspwm puts them back on their desktops on return. In the plain **bspwm** session undercover only floats the windows.
 `super+ctrl+e` switches to undercover, minimises every window and opens an OnlyOffice spreadsheet maximised on top (`scripts/boss.sh`).
 
@@ -285,7 +286,7 @@ cut off instead of switching to the internal one (which works fine on its own, t
 
 ### Themes
 
-`themer` (installed to `~/.local/bin/themer`, also in the app menu) is the desktop's control window: five tabs (`Ctrl+1` … `Ctrl+5`), an **Ink** (dark) and a **Paper** (light) look, and one bar at the bottom for all of them.
+`themer` (installed to `~/.local/bin/themer`, also in the app menu) is the desktop's control window: seven tabs (`Ctrl+1` … `Ctrl+7`), an **Ink** (dark) and a **Paper** (light) look, and one bar at the bottom for all of them.
 Changes are only **staged** while you make them; **Apply Changes** (`Ctrl+Enter`) writes them and **Revert Preview** drops them. `Esc` closes without applying.
 
 ![themer](docs/screenshots/themer.png)
@@ -320,6 +321,10 @@ themer create --show                                           # print the saved
 The design is saved in `~/.local/share/bspwn/wallpaper-design.json`; edit it and run `themer create` to redraw. Styles of letter ranges are its `spans` list; designs saved by earlier versions are converted when read. `themer create --reset` starts over, `themer --wallpaper default` restores the shipped wallpaper, and `themer create -h` lists every option (`--font`, `--weight`, `--size`, `--transparent`, `--bg-image`, `--resolution`, `--frame-color`). Keep the margin at about 40 px or more so the bar does not cover the frame.
 
 The **Bar** tab sets the gap around the screen (screen edge to the bar and windows; `OUTER_GAP` in `modes/cockpit.conf`), the gap between two polybar islands (`ISLAND_GAP` in `polybar/launch.sh`), the bar's height, corner radius, frame width and its colours including background opacity (`polybar/config.ini`), with a drawing to scale. The gaps also work from a terminal: `themer --outer-gap N --island-gap N`.
+
+The **Windows** tab sets bspwm's borders: a plain line or a line plus inner gap, their widths, the gap between windows, and the focused, active, inactive, inner gap and preselection colours. They are kept in the mode profile and applied by `mode.sh windows`, which leaves the bar and the compositor running. **Match the bar's frame** copies the bar's line colour and width. A change of the bar's height or frame, or of the window gap, also moves `TOP_PAD`, so windows stay clear of the bar.
+
+The **System** tab gives one colour to several places at once. Each role (lines, quiet lines, background, text, accent, and the line width) lists where it can go: bar, windows, tmux, kitty, Alacritty, notifications and rofi. Ticked places follow the role, unticking gives a place its own colour back, and **Use everywhere** ticks them all. Menus, the calendar, the tray and notifications copy the bar's frame by themselves. GTK and Qt apps keep the colours of their theme.
 
 The window's own fonts, Newsreader and IBM Plex Mono (both SIL Open Font License, texts beside them in `scripts/themer/typefaces/`), are loaded only by Themer and are not installed system-wide.
 

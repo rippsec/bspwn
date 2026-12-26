@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
 # Desktop mode switcher: cockpit (monochrome rice) <-> undercover (Windows 10 look).
-#   mode.sh cockpit | undercover | toggle | apply
+#   mode.sh cockpit | undercover | toggle | apply | windows
+# "windows" re-applies only the gaps and borders of the current profile (no panel or compositor restart).
 # Everything is applied LIVE (no logout): GTK via xsettingsd + gsettings, geometry via
 # explicit bspc paddings (not panel struts), panels/compositor restarted, wallpaper set.
 # The chosen mode is stored in ~/.cache/bspwn-mode; "apply" re-applies it (login, bspc wm -r).
@@ -24,13 +25,15 @@ done
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
 
+ONLY_WINDOWS=
 cur=$(cat "$STATE" 2>/dev/null)
 [[ -f $BASE/modes/$cur.conf ]] || cur=cockpit
 case ${1:-toggle} in
   toggle)    [[ $cur == cockpit ]] && new=undercover || new=cockpit ;;
   apply)     new=$cur ;;
+  windows)   new=$cur; ONLY_WINDOWS=1 ;;
   cockpit|undercover) new=$1 ;;
-  *) echo "usage: mode.sh [cockpit|undercover|toggle|apply]" >&2; exit 2 ;;
+  *) echo "usage: mode.sh [cockpit|undercover|toggle|apply|windows]" >&2; exit 2 ;;
 esac
 # shellcheck disable=SC1090
 source "$BASE/modes/$new.conf"
@@ -40,7 +43,8 @@ echo "$new" > "$STATE"
 want_wm=bspwm
 [[ ${WM:-bspwm} == xfwm4 && -n $BSPWN_SESSION ]] && command -v xfwm4 >/dev/null && want_wm=xfwm4
 cur_wm=$("$BASE/scripts/session.sh" wm)
-if [[ -n $BSPWN_SESSION && $cur_wm != none && $cur_wm != "$want_wm" ]]; then
+[[ -n $ONLY_WINDOWS && $cur_wm != bspwm ]] && exit 0   # saved in the profile, used when bspwm runs
+if [[ -z $ONLY_WINDOWS && -n $BSPWN_SESSION && $cur_wm != none && $cur_wm != "$want_wm" ]]; then
   if [[ $cur_wm == bspwm ]]; then
     # xfwm4 only manages mapped windows: remember each window's desktop, then gather them all
     # (shown) on the first desktop. bspwm puts them back when it returns (see below).
@@ -73,6 +77,7 @@ if [[ $FLOATING == 1 && $cur_wm != xfwm4 ]]; then
   read -r SCR_H < <(bspc query -T -m | python3 -c 'import json,sys;print(json.load(sys.stdin)["rectangle"]["height"])')
 fi
 
+if [[ -z $ONLY_WINDOWS ]]; then
 # ---- GTK / icons / cursor / font: live via XSETTINGS (xsettingsd) + gsettings (GTK4)
 # DPI follows the panel: points -> pixels. 96 on the 1600x900 layout, 82 under 1500 px wide (less dense panel)
 _sw=$(xrandr --current 2>/dev/null | sed -nE 's/.* connected (primary )?([0-9]+)x[0-9]+\+0\+0.*/\2/p' | head -1)
@@ -100,6 +105,7 @@ xsetroot -cursor_name left_ptr 2>/dev/null
 
 # ---- wallpaper
 [[ -f $WALLPAPER ]] && feh --no-fehbg --bg-fill "$WALLPAPER" 2>/dev/null
+fi   # not for "windows"
 
 if [[ $cur_wm != xfwm4 ]]; then   # xfwm4 places windows itself and honours tint2's strut
 # ---- bspwm geometry: explicit, so it never depends on a panel's struts (no stale sizes)
@@ -128,6 +134,7 @@ else
   bspc config active_border_color  "$ACTIVE_COLOR"
   bspc config normal_border_color  "$NORMAL_COLOR"
 fi
+[[ -n $PRESEL_COLOR ]] && bspc config presel_feedback_color "$PRESEL_COLOR"
 
 # ---- double border (thin line + inner gap): double-border.py repaints the borders when the profile asks for it.
 # It exits by itself when bspwm restarts; the pid file stops the old one on a re-apply.
@@ -136,9 +143,11 @@ DB_PID="${XDG_RUNTIME_DIR:-/tmp}/bspwn-double-border.pid"
 rm -f "$DB_PID"
 if [[ ${DOUBLE_BORDER:-0} == 1 ]]; then
   DB_FOCUSED=$FOCUSED_COLOR DB_NORMAL=$NORMAL_COLOR DB_GAP=${BORDER_GAP_COLOR:-#1b1d21} \
+    DB_OUTER=${BORDER_LINE:-1} \
     setsid "$BASE/scripts/double-border.py" >/dev/null 2>&1 </dev/null &
   echo $! >"$DB_PID"
 fi
+[[ -n $ONLY_WINDOWS ]] && exit 0
 
 # ---- window behaviour: floating (Windows-like) vs tiling
 # remove ONLY our wildcard rule, by index (bspc rule -r PATTERN treats '*' as a wildcard and would

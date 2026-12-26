@@ -57,7 +57,7 @@ Keys: **sxhkd** reads `sxhkdrc` and runs `bspc ...` (window actions), scripts, o
 | Change | Edit | Reload |
 | --- | --- | --- |
 | a shortcut | `sxhkd/sxhkdrc` | `pkill -USR1 -x sxhkd` |
-| gaps, borders, window rules, desktops | `bspwm/bspwmrc`, `modes/*.conf` | `bspc wm -r` or `scripts/mode.sh apply` |
+| gaps, borders, window rules, desktops | `bspwm/bspwmrc`, `modes/*.conf` | `bspc wm -r` or `scripts/mode.sh apply` (gaps and borders only: `scripts/mode.sh windows`) |
 | autostart | `process_list` in `bspwm/start` | `bspc wm -r` |
 | the bar | `polybar/config.ini` | `~/.config/polybar/launch.sh` |
 | HUD | `conky/hud.conf`, `hud.lua` | restart conky (`pkill -x conky; conky -q -c ~/.config/conky/hud.conf &`) |

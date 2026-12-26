@@ -198,6 +198,10 @@ def _chip(color, width=22, height=18):
         cr.set_source_rgba(*rgba_of(widget.color))
         cr.rectangle(0, 0, width, height)
         cr.fill()
+        cr.set_source_rgba(0.5, 0.5, 0.5, 0.7)  # outline: a swatch as dark as the panel stays visible
+        cr.set_line_width(1)
+        cr.rectangle(0.5, 0.5, width - 1, height - 1)
+        cr.stroke()
 
     area.connect("draw", draw)
     return area

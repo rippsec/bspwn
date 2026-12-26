@@ -539,7 +539,8 @@ Each mode is a profile: `dot/.config/bspwm/modes/<mode>.conf` (theme names, icon
 > | `PANEL` | `polybar` or `tint2` |
 > | `FLOATING` | `1` = new windows float, `0` = tiling |
 > | `GAP` | space between windows, in px |
-> | `BORDER`, `DOUBLE_BORDER`, `BORDER_GAP_COLOR` | window frame: `BORDER=9` with `DOUBLE_BORDER=1` = 1 px line + 8 px inner gap |
+> | `BORDER`, `BORDER_LINE`, `DOUBLE_BORDER`, `BORDER_GAP_COLOR` | window frame: `BORDER=9`, `BORDER_LINE=1` with `DOUBLE_BORDER=1` = 1 px line + 8 px inner gap |
+> | `PRESEL_COLOR` | area where the next window will open (preselection) |
 > | `FOCUSED_COLOR`, `ACTIVE_COLOR`, `NORMAL_COLOR` | frame line colours (focused / other windows) |
 > | `GTK_THEME_NAME`, `ICON_THEME`, `CURSOR_THEME`, `UI_FONT`, `COLOR_SCHEME` | look of the apps (`themer` writes these) |
 > | `WALLPAPER` | background image |
@@ -562,7 +563,7 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 
 ![themer](screenshots/themer.png)
 
-`themer` has five tabs (`Ctrl+1` … `Ctrl+5`). What you change is staged: **Apply Changes** (`Ctrl+Enter`) writes it, **Revert Preview** drops it.
+`themer` has seven tabs (`Ctrl+1` … `Ctrl+7`). What you change is staged: **Apply Changes** (`Ctrl+Enter`) writes it, **Revert Preview** drops it.
 
 | Tab | What it does |
 | --- | --- |
@@ -571,6 +572,8 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 | Wallpaper | pick a picture; click stages it, double-click sets it |
 | Create | typeset a text wallpaper, style single letters, export PNG |
 | Bar | gaps, height, radius, frame and colours of polybar |
+| Windows | bspwm border style, widths, gaps and colours |
+| System | one colour for several places: bar, windows, tmux, terminals, notifications, rofi |
 
 Headless: `themer --gtk NAME --icons NAME`, `themer --list`, `themer --current`, `themer --outer-gap N --island-gap N`, `themer create -h`.
 
@@ -609,7 +612,7 @@ python3 scripts/palette_check.py     # exit code 1 means a target was missed
 | HUD | `dot/.config/conky/hud.lua` (palette) and `hud.conf` |
 | launcher | `dot/.config/rofi/colors/cockpit.rasi` |
 | notifications | `dot/.config/dunst/dunstrc` |
-| window borders | `FOCUSED_COLOR`, `ACTIVE_COLOR`, `NORMAL_COLOR` in the mode profile; inner gap colour `BORDER_GAP_COLOR` |
+| window borders | `FOCUSED_COLOR`, `ACTIVE_COLOR`, `NORMAL_COLOR` in the mode profile; inner gap colour `BORDER_GAP_COLOR`, preselection `PRESEL_COLOR` (or themer, Windows tab) |
 | tmux status bar | `status-style` and friends in `dot/.tmux.conf` |
 
 ## Wallpaper
@@ -733,7 +736,7 @@ Find a window's class with `xprop WM_CLASS` and click the window.
 
 **Screen and bar spacing.** `OUTER_GAP` in `modes/cockpit.conf` (screen edge to bar and windows) and `ISLAND_GAP` in `polybar/launch.sh`, or themer's Bar tab. `GAP` is the space between windows; `TOP_PAD` is the room for the bar.
 
-**Double border (line + inner gap).** With `DOUBLE_BORDER=1` the border is split in two bands: a 1 px line in the border colour and, inside it, `BORDER - 1` px in `BORDER_GAP_COLOR` (the terminal background), which reads as padding around every window. Cockpit uses `BORDER=9`: 1 px line + 8 px gap. bspwm itself can only paint one colour, so `scripts/double-border.py` (started by `mode.sh`, needs `python3-xlib`) sets a two-band border pixmap after each bspwm event. It costs no CPU while idle: it waits on `bspc subscribe`, reads the windows from `_NET_CLIENT_LIST` instead of running `bspc`, repaints at once on the first event and once more after a burst (30 ms quiet). bspwm's own border colours are set to the gap colour, so switching windows never flashes a bright band. For a plain border set `DOUBLE_BORDER=0` and `BORDER=1`.
+**Double border (line + inner gap).** With `DOUBLE_BORDER=1` the border is split in two bands: a line of `BORDER_LINE` px (1) in the border colour and, inside it, the rest of `BORDER` in `BORDER_GAP_COLOR` (the terminal background), which reads as padding around every window. Cockpit uses `BORDER=9`: 1 px line + 8 px gap. bspwm itself can only paint one colour, so `scripts/double-border.py` (started by `mode.sh`, needs `python3-xlib`) sets a two-band border pixmap after each bspwm event. It costs no CPU while idle: it waits on `bspc subscribe`, reads the windows from `_NET_CLIENT_LIST` instead of running `bspc`, repaints at once on the first event and once more after a burst (30 ms quiet). bspwm's own border colours are set to the gap colour, so switching windows never flashes a bright band. For a plain border set `DOUBLE_BORDER=0` and `BORDER=1`.
 
 ### Change the bar height
 

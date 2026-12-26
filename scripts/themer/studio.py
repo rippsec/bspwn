@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
-"""The Themer window: masthead and index tabs, the five pages, and the one bar that applies or reverts."""
+"""The Themer window: masthead and index tabs, the pages, and the one bar that applies or reverts."""
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -16,7 +16,7 @@ import wallpaper  # noqa: E402
 from staged import Staged  # noqa: E402
 
 PAGES = (("themes", "Themes"), ("fonts", "Fonts"), ("wallpaper", "Wallpaper"), ("create", "Create"),
-         ("bar", "Bar"))
+         ("bar", "Bar"), ("windows", "Windows"), ("system", "System"))
 
 
 class Studio:
@@ -39,7 +39,7 @@ class Studio:
 
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, transition_duration=260)
         self.pages, self.builders = {}, self._builders(themer)
-        self.stagger = []
+        self.shown = set()
         for key, _title in PAGES:
             holder = ui.box(spacing=0, margin=12)
             self.stack.add_named(holder, key)
@@ -60,12 +60,15 @@ class Studio:
         from page_bar import BarPage
         from page_create import CreatePage
         from page_fonts import FontsPage
+        from page_system import SystemPage
         from page_themes import ThemesPage
         from page_wallpaper import WallpaperPage
+        from page_windows import WindowsPage
 
         return {"themes": lambda: ThemesPage(self, themer), "fonts": lambda: FontsPage(self),
                 "wallpaper": lambda: WallpaperPage(self), "create": lambda: CreatePage(self),
-                "bar": lambda: BarPage(self)}
+                "bar": lambda: BarPage(self), "windows": lambda: WindowsPage(self),
+                "system": lambda: SystemPage(self)}
 
     def _extract(self):
         try:
@@ -116,22 +119,33 @@ class Studio:
         self.bar.pack_end(self.revert_button, False, False, 0)
         return self.bar
 
-    def goto(self, key):
+    def page(self, key):
+        """The page `key`, built when first needed (another tab may need it before it is shown)."""
         if key not in self.pages:
+            page = self.pages[key] = self.builders[key]()
+            holder = self.stack.get_child_by_name(key)
+            holder.pack_start(page.widget, True, True, 0)
+            holder.show_all()
+        return self.pages[key]
+
+    def desktop(self):
+        """What bar, windows and apps look like with everything that is staged."""
+        import colors
+        system = self.pages.get("system")
+        return {"bar": self.page("bar").values(), "windows": self.page("windows").values(),
+                "apps": system.apps if system else colors.current()}
+
+    def goto(self, key):
+        if key not in self.shown:
+            self.shown.add(key)
             holder = self.stack.get_child_by_name(key)
             try:
-                page = self.builders[key]()
+                self._reveal(self.page(key).panels)
             except Exception as e:  # one broken page must not take the window down
                 holder.pack_start(ui.label(f"This page is unavailable: {e}", "error", wrap=True), True, True, 0)
                 holder.show_all()
-                page = None
-            self.pages[key] = page
-            if page:
-                holder.pack_start(page.widget, True, True, 0)
-                holder.show_all()
-                self._reveal(page.panels)
         self.stack.set_visible_child_name(key)
-        if self.pages[key]:
+        if key in self.pages:
             self.pages[key].on_show()
         self.nav[key].set_active(True)
 
@@ -182,6 +196,8 @@ class Studio:
 
     def revert(self):
         self.staged.revert()
+        if "system" in self.pages:
+            self.pages["system"].reverted()
         self.say("Preview reverted to what is applied.")
 
     def _key(self, _window, event):
@@ -190,7 +206,7 @@ class Studio:
             if self.apply_button.get_sensitive():
                 self.apply()
             return True
-        if ctrl and Gdk.KEY_1 <= event.keyval <= Gdk.KEY_5:
+        if ctrl and Gdk.KEY_1 <= event.keyval < Gdk.KEY_1 + len(PAGES):
             self.goto(PAGES[event.keyval - Gdk.KEY_1][0])
             return True
         if event.keyval == Gdk.KEY_Escape:

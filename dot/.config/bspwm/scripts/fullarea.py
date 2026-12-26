@@ -89,7 +89,7 @@ def profile_geometry():
     try:
         with open(os.path.join(PROFILES, current_mode() + ".conf")) as f:
             for line in f:
-                m = re.match(r"(OUTER_GAP|TOP_PAD|BOTTOM_PAD|GAP|BORDER)=(\d+)", line)
+                m = re.match(r"(OUTER_GAP|TOP_PAD|BOTTOM_PAD|GAP|BORDER)=(-?\d+)", line)
                 if m:
                     values[m.group(1)] = int(m.group(2))
     except OSError:

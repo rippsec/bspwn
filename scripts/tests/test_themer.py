@@ -15,8 +15,10 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "themer"))
 
 import bar  # noqa: E402
+import colors  # noqa: E402
 import creator  # noqa: E402
 import spans  # noqa: E402
+import windows  # noqa: E402
 from staged import Staged  # noqa: E402
 
 POLYBAR = """[colors]
@@ -129,9 +131,92 @@ class Bar(unittest.TestCase):
         self.assertIn("bg-solid = #101112", text)
         self.assertIn("height = 99", text)
 
+    def test_a_taller_bar_pushes_the_windows_down(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config, profile = Path(tmp) / "config.ini", Path(tmp) / "cockpit.conf"
+            config.write_text(POLYBAR)
+            profile.write_text(PROFILE)
+            idle = mock.Mock(returncode=1)  # polybar "not running": nothing is restarted
+            with mock.patch.object(bar, "_config", lambda: config), mock.patch.object(bar, "_profile", lambda: profile), \
+                    mock.patch.object(bar.subprocess, "run", return_value=idle):
+                bar.apply({"OUTER_GAP": 4}, {"height": 30, "border-size": 2})
+            self.assertIn("TOP_PAD=28 ", profile.read_text())
+            self.assertIn("OUTER_GAP=4 ", profile.read_text())
+
     def test_out_of_range_is_refused(self):
         with self.assertRaises(ValueError):
             bar._styled(POLYBAR, {"radius": 500})
+
+
+PROFILE = """OUTER_GAP=8             # screen edge
+TOP_PAD=20              # room for the bar
+GAP=8
+BORDER=9                # total
+FOCUSED_COLOR="#808080"
+ACTIVE_COLOR="#55575e"
+NORMAL_COLOR="#55575e"
+DOUBLE_BORDER=1         # line and gap
+BORDER_GAP_COLOR="#111111"   # inner
+"""
+
+
+class Windows(unittest.TestCase):
+    def test_reads_line_and_inner_gap(self):
+        found = windows.parse(PROFILE)
+        self.assertEqual((found["double"], found["line"], found["inner"]), (True, 1, 8))
+        self.assertEqual(found["PRESEL_COLOR"], windows.FALLBACK["PRESEL_COLOR"])
+
+    def test_round_trip_keeps_comments_and_adds_missing_keys(self):
+        wanted = {**windows.parse(PROFILE), "line": 3, "inner": 5, "FOCUSED_COLOR": "#e06c75"}
+        text = windows.styled(PROFILE, wanted)
+        self.assertEqual(windows.parse(text), wanted)
+        self.assertIn("BORDER=8                # total", text)
+        self.assertIn("\nBORDER_LINE=3\n", text)
+        self.assertEqual(windows.styled(text, wanted), text)
+
+    def test_plain_border_is_the_line_only(self):
+        text = windows.styled(PROFILE, {**windows.parse(PROFILE), "double": False, "line": 2})
+        self.assertIn("BORDER=2 ", text)
+        self.assertIn("DOUBLE_BORDER=0", text)
+
+    def test_window_gap_does_not_change_the_space_under_the_bar(self):
+        text = windows.styled(PROFILE, {**windows.parse(PROFILE), "GAP": 30})
+        self.assertIn("TOP_PAD=-2 ", text)
+
+    def test_unsafe_values_are_refused(self):  # the profile is sourced by a shell
+        for bad in ({"FOCUSED_COLOR": '#"; id; "'}, {"line": 900}):
+            with self.assertRaises(ValueError):
+                windows.styled(PROFILE, {**windows.parse(PROFILE), **bad})
+
+
+class Colors(unittest.TestCase):
+    DOT = Path(__file__).resolve().parents[2] / "dot"
+
+    def home(self, tmp):
+        for _title, spots in colors.PLACES.values():
+            for name, _pattern in spots:
+                (Path(tmp) / name).parent.mkdir(parents=True, exist_ok=True)
+                (Path(tmp) / name).write_text((self.DOT / name).read_text())
+        return Path(tmp)
+
+    def test_every_place_exists_in_the_shipped_configs_and_can_be_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = self.home(tmp)
+            self.assertEqual(set(colors.current(home)), set(colors.PLACES))
+            wanted = {place: f"#{i:06x}" for i, place in enumerate(colors.PLACES, start=0x102030)}
+            colors.write(wanted, home)
+            self.assertEqual(colors.current(home), wanted)
+
+    def test_only_the_six_digits_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = self.home(tmp)
+            path = home / ".config/rofi/colors/cockpit.rasi"
+            before = path.read_text()
+            colors.write({"rofi.bg": "#123456"}, home)
+            self.assertIn("background:     #123456FF;", path.read_text())
+            self.assertEqual(len(before), len(path.read_text()))
+            colors.write({"tmux.line": "#123456"}, home)
+            self.assertNotEqual(colors.current(home)["tmux.quiet"], "#123456")
 
 
 class Staging(unittest.TestCase):

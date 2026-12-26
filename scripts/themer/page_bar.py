@@ -70,6 +70,12 @@ class BarPage:
         else:
             self.app.staged.drop("bar")
 
+    def set(self, values):
+        """Take over some values, as if they had been typed here."""
+        for key, value in values.items():
+            self.fields[key].set(value)
+        self.changed()
+
     def commit(self):
         found = self.differences()
         gaps = {k: v for k, v in found.items() if k in bar.KEYS}

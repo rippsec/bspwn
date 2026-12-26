@@ -3,7 +3,7 @@
 """Changes made in any tab and not yet written: one list, one Apply, one Revert."""
 
 # themes first (they write the mode profile), the bar last (it may re-apply the mode)
-ORDER = ("themes", "fonts", "wallpaper", "bar")
+ORDER = ("themes", "fonts", "wallpaper", "colors", "windows", "bar")
 
 
 class Staged:

@@ -3,7 +3,7 @@
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
 """themer - live GTK / icon theme switcher for the bspwn rice.
 
-GUI:  themer.py [--page NAME]        themes, fonts, wallpaper, create and bar, staged until Apply Changes
+GUI:  themer.py [--page NAME]        themes, fonts, wallpaper, bar, windows and system colours, staged until Apply
 CLI:  themer.py --gtk NAME --icons NAME   apply without a window
       themer.py --list | --current
       themer.py --outer-gap N --island-gap N  gap around the screen / between bar islands
@@ -191,7 +191,7 @@ def main():
         return creator.cli(sys.argv[2:])
     ap = argparse.ArgumentParser(description="Themer: themes, fonts, wallpaper and bar",
                                  epilog="themer create -h: make a wallpaper from text and frames")
-    ap.add_argument("--page", default="themes", choices=("themes", "fonts", "wallpaper", "create", "bar"),
+    ap.add_argument("--page", default="themes", choices=("themes", "fonts", "wallpaper", "create", "bar", "windows", "system"),
                     help="tab the window opens on")
     ap.add_argument("--gtk", help="GTK theme name to apply")
     ap.add_argument("--icons", help="icon theme name to apply")
