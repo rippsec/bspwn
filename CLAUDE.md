@@ -69,7 +69,7 @@ Keys: **sxhkd** reads `sxhkdrc` and runs `bspc ...` (window actions), scripts, o
 
 ## Shipped look (defaults)
 
-The repository ships **Aptos Mono Bold** (not bundled) with the **Cockpit** terminal palette (`kitty/cockpit.conf`, `alacritty.toml`, alacritty background `#111111`) and a flat `#D8DEE9` wallpaper (`gen_rippsec.py`). Font, colour and GTK theme choices made on a
+The repository ships **Aptos Mono Medium** (not bundled), black window, bar and tmux lines, with the **Cockpit** terminal palette (`kitty/cockpit.conf`, `alacritty.toml`, alacritty background `#111111`) and a flat `#D8DEE9` wallpaper (`gen_rippsec.py`). Font, colour and GTK theme choices made on a
 running system (`themer`, `alafont`, hand edits) are local: **do not commit them and do not update the README, manual or screenshots for them**.
 Change the shipped defaults only when asked to change the defaults.
 

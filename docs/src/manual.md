@@ -12,9 +12,9 @@ a one-page [cheatsheet](BSPWN-cheatsheet.md) ([PDF](BSPWN-cheatsheet.pdf)) and a
 ## What this is
 
 **bspwn** is a complete desktop for Linux built around the tiling window manager **bspwm**. It is a set of plain text config files plus a few small tools,
-made for a ThinkPad T450, with a muted monochrome look, no neon and no pure black.
+made for a ThinkPad T450, with a muted monochrome look, no neon.
 
-![The desktop: bar on top, default wallpaper](screenshots/desktop.png)
+![The desktop: bar on top, a wallpaper made with Themer](screenshots/desktop.png)
 
 A *tiling* window manager has no overlapping windows that you drag around. It splits the screen into tiles and places every new window in one, so everything is
 visible and everything is reachable from the keyboard. If you have never used one, read [Tiling in five minutes](#tiling-in-five-minutes) first.
@@ -331,7 +331,7 @@ The systray drawer (`stalonetray`, started by `polybar/scripts/tray-start.py` wi
 
 ## Defaults
 
-The shipped look uses **Aptos Mono Bold** (notifications, launcher and terminals; the bar uses AdwaitaMono Nerd Font Bold). Aptos Mono is a Microsoft font that is not included here: install it yourself, or pick another with `themer` (Atkinson Hyperlegible Mono is bundled). The terminal palette is **Cockpit**, below (alacritty uses a `#111111` background).
+The shipped look uses **Aptos Mono Medium** (bar, notifications, launcher and terminals). Aptos Mono is a Microsoft font that is not included here: install it yourself, or pick another with `themer` (Atkinson Hyperlegible Mono is bundled). The terminal palette is **Cockpit**, below (alacritty uses a `#111111` background).
 Fonts and colours are yours to change with `themer`, `alafont` or by hand. This manual and its screenshots describe the defaults, not your own picks.
 
 ## Terminal palette
@@ -377,7 +377,7 @@ themer create -h        # all options
 
 The design is saved in `~/.local/share/bspwn/wallpaper-design.json`; options change only what they name. A large line width gives a solid block border; a margin of about 40 px keeps the frame clear of the bar.
 
-**Default wallpaper:** flat `#D8DEE9` with a word in `#4C566A` (`assets/wallpaper/rippsec.png`, `gen_rippsec.py --text WORD`). `./install.sh -wallpaper` (also in `-full`) runs it with `--user` and saves the result to `~/.local/share/bspwn/wallpaper.jpg`, used when it exists. Delete that file to go back to the default.
+**Default wallpaper:** flat `#D8DEE9` with a word in `#4C566A` (`assets/wallpaper/rippsec.png`, `gen_rippsec.py --text WORD`). `./install.sh -wallpaper` (also in `-full`) runs it with `--user` and saves the result to `~/.local/share/bspwn/wallpaper.jpg`, used when it exists. Delete that file to go back to the default. The screenshots show one made with Themer's Create tab.
 
 # 10. Lock screen and idle
 

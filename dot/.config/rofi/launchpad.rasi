@@ -26,7 +26,7 @@ configuration {
     dim:     #6f7178;
     accent:  #f2efe9;
     sel:     #f2efe914;
-    font:    "Aptos Mono Bold 11";
+    font:    "Aptos Mono Medium 11";
     background-color: transparent;
     text-color: @fg;
 }
@@ -58,7 +58,7 @@ entry  {
     placeholder: "search apps";
     placeholder-color: @dim;
     cursor-color: @accent;
-    font: "Aptos Mono Bold 15";
+    font: "Aptos Mono Medium 15";
     vertical-align: 0.5;
 }
 

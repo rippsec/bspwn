@@ -23,7 +23,7 @@ configuration {
 * {
     dim:     #6f7178;
     sel-bg:  #f2efe91c;
-    font:    "Aptos Mono Bold 14";
+    font:    "Aptos Mono Medium 14";
     background-color: transparent;
     text-color:       @foreground;
 }
@@ -50,7 +50,7 @@ textbox {
     horizontal-align: 0.5;
     text-color:       @dim;
     background-color: transparent;
-    font:             "Aptos Mono Bold 12";
+    font:             "Aptos Mono Medium 12";
 }
 
 listview {

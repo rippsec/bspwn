@@ -7,7 +7,7 @@ CFG="$HOME/.config/polybar/config.ini"
 MODE=$(cat "$HOME/.cache/bspwn-mode" 2>/dev/null)
 EDGE=$(sed -nE 's/^OUTER_GAP=([0-9]+).*/\1/p' "$HOME/.config/bspwm/modes/${MODE:-cockpit}.conf" 2>/dev/null)
 EDGE=${EDGE:-8}
-ISLAND_GAP=3  # between two islands
+ISLAND_GAP=2  # between two islands
 # bar height including its border (config.ini, [bar/base]); drop-downs open 2 px below the bar
 H=$(awk -F' *= *' '/^\[/{b=($0=="[bar/base]")} b&&$1=="height"{h=$2} b&&$1=="border-size"{s=$2} END{print h+2*s}' "$CFG")
 BELOW=$(( EDGE + H + 2 ))

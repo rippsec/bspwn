@@ -17,7 +17,7 @@ configuration {
 * {
     dim:      #6f7178;
     sel-bg:   #f2efe91c;
-    font:     "Aptos Mono Bold 11";
+    font:     "Aptos Mono Medium 11";
     background-color: transparent;
     text-color:       @foreground;
 }

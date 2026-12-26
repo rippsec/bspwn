@@ -42,7 +42,7 @@ It targets Debian/Kali (apt) and was only run on one ThinkPad; for anything else
 
 ## Reading the screen
 
-Three parts: the **bar** (top), the optional **HUD** (right, off by default: `CONKY=1` in the mode profile turns it on) and the **wallpaper** (`scripts/wallpaper/gen_rippsec.py`: flat `#D8DEE9` with a centred word in `#4C566A`). `./install.sh -wallpaper` (also in `-full`) makes a personal version with your user name, saved to `~/.local/share/bspwn/wallpaper.jpg`; delete it to go back to the default.
+Three parts: the **bar** (top), the optional **HUD** (right, off by default: `CONKY=1` in the mode profile turns it on) and the **wallpaper** (`scripts/wallpaper/gen_rippsec.py`: flat `#D8DEE9` with a centred word in `#4C566A`). `./install.sh -wallpaper` (also in `-full`) makes a personal version with your user name, saved to `~/.local/share/bspwn/wallpaper.jpg`; delete it to go back to the default. The wallpaper in the screenshots was made with Themer's **Create** tab.
 
 ### The bar, symbol by symbol
 
@@ -135,7 +135,7 @@ Each mode is a profile in `dot/.config/bspwm/modes/*.conf` (theme names, wallpap
 >
 > Power, battery and compositor on/off are in `dot/.config/bspwm/power.conf`. Undercover mode has the same keys in `modes/undercover.conf`.
 
-Cockpit windows have a **double border**: a 1 px line (`#808080` focused, `#55575e` unfocused) and an 8 px inner gap in the terminal background colour, so every window looks padded. bspwm draws one solid border; `scripts/double-border.py` repaints it as a two-band X border pixmap after each bspwm event (idle: no CPU; no subprocess per event; bursts coalesced; bspwm's own border colours are the gap colour, so focus changes do not flash). Profile keys: `BORDER=9` (line + gap), `BORDER_LINE=1` (the line), `DOUBLE_BORDER=1`, `BORDER_GAP_COLOR`. Set `DOUBLE_BORDER=0` and `BORDER=1` for a plain 1 px border.
+Cockpit windows have a **double border**: a 1 px line (`#000000`, focused or not) and an 8 px inner gap in the terminal background colour, so every window looks padded. bspwm draws one solid border; `scripts/double-border.py` repaints it as a two-band X border pixmap after each bspwm event (idle: no CPU; no subprocess per event; bursts coalesced; bspwm's own border colours are the gap colour, so focus changes do not flash). Profile keys: `BORDER=9` (line + gap), `BORDER_LINE=1` (the line), `DOUBLE_BORDER=1`, `BORDER_GAP_COLOR`. Set `DOUBLE_BORDER=0` and `BORDER=1` for a plain 1 px border.
 In the **bspwn** login session (`/usr/local/bin/bspwn-session` -> `scripts/session.sh`) undercover swaps bspwm for **xfwm4** (`WM=xfwm4`), so windows get real Windows-10 frames; the switch keeps all windows open and bspwm puts them back on their desktops on return. In the plain **bspwm** session undercover only floats the windows.
 `super+ctrl+e` switches to undercover, minimises every window and opens an OnlyOffice spreadsheet maximised on top (`scripts/boss.sh`).
 
@@ -364,7 +364,7 @@ Modes keep their theme names in `dot/.config/bspwm/modes/*.conf`.
 ![terminals](docs/screenshots/terminals.png)
 
 `dot/.config/kitty/cockpit.conf` and the `[colors]` block of `dot/.config/alacritty/alacritty.toml` hold the same palette (alacritty reloads by itself; kitty: `ctrl+shift+f5`).
-Background `#111111` in alacritty and `#1b1d21` in kitty, text `#d0cdc6`, Aptos Mono Bold: a low-contrast dark scheme with heavy strokes, suited to low-resolution panels. The shipped look uses **Aptos Mono Bold** (notifications, launcher and terminals; the bar uses AdwaitaMono Nerd Font Bold). Aptos Mono is a Microsoft font that is not included here: install it yourself, or pick another with `themer` (Atkinson Hyperlegible Mono is bundled).
+Background `#111111` in alacritty and `#1b1d21` in kitty, text `#d0cdc6`, Aptos Mono Medium: a low-contrast dark scheme. The shipped look uses **Aptos Mono Medium** (bar, notifications, launcher and terminals). Aptos Mono is a Microsoft font that is not included here: install it yourself, or pick another with `themer` (Atkinson Hyperlegible Mono is bundled).
 `super+Return` and `super+shift+Return` open alacritty; kitty is the default elsewhere (the polybar terminal module, rofi and `$TERMINAL`): its graphics protocol shows images and previews (yazi, `kitten icat`), also inside tmux (`allow-passthrough`). alacritty stays installed.
 `alafont` (`scripts/alacritty-font.py`) picks the alacritty font in a terminal UI with live preview, also inside tmux (arrows: font and size, `/` search, `Enter` keep, `Esc` restore).
 Lifted background, soft off-white text, no deep blue; every colour differs by **lightness as well as hue**, so a symlink (cyan) and a directory (blue) are never confused.

@@ -26,7 +26,7 @@ Cheap by design:
 Started and stopped by mode.sh from the profile (INNER_GAP > 0); exits when bspwm or X goes away.
 Usage: double-border.py            run
        double-border.py --once     paint once and exit
-Env:   DB_FOCUSED (#808080) DB_NORMAL (#55575e) DB_GAP (#1b1d21) DB_OUTER (1) DB_SETTLE (0.03)
+Env:   DB_FOCUSED (#000000) DB_NORMAL (#000000) DB_GAP (#1b1d21) DB_OUTER (1) DB_SETTLE (0.03)
 """
 import os
 import select
@@ -35,8 +35,8 @@ import sys
 
 from Xlib import X, Xatom, display, error
 
-FOCUSED = os.environ.get("DB_FOCUSED", "#808080")
-NORMAL = os.environ.get("DB_NORMAL", "#55575e")
+FOCUSED = os.environ.get("DB_FOCUSED", "#000000")
+NORMAL = os.environ.get("DB_NORMAL", "#000000")
 GAP = os.environ.get("DB_GAP", "#1b1d21")
 OUTER = int(os.environ.get("DB_OUTER", "1"))
 SETTLE = float(os.environ.get("DB_SETTLE", "0.03"))

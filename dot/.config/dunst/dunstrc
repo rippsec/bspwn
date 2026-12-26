@@ -41,7 +41,7 @@
     idle_threshold = 120
 
     # --- Text ---
-    font = Aptos Mono Bold 11
+    font = Aptos Mono Medium 13
     line_height = 1
     markup = full
     # body, then summary

@@ -28,7 +28,7 @@ builtin_box_drawing = true
 
 [font.normal]
 family = "Aptos Mono"
-style = "Bold"
+style = "Medium"
 
 [font.bold]
 family = "Aptos Mono"

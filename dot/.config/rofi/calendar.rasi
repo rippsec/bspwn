@@ -1,5 +1,5 @@
 configuration {
-    font: "Aptos Mono Bold 12";
+    font: "Aptos Mono Medium 12";
     width: 20%;
     lines: 10;
     padding: 10;
