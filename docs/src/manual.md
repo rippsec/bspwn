@@ -317,6 +317,8 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 | System | one colour for several places: bar, windows, tmux, terminals, notifications, rofi |
 | Terminal | colours of kitty, Alacritty, xterm, GNOME Terminal and tmux, all at once or one by one |
 
+**Configs** (bottom bar, on every tab) keeps whole setups: **Save current** stores themes, fonts, wallpaper, bar, windows and colours under a name; **Load** applies one at once, **Export** writes it to a file (the wallpaper is inside it), **Import…** reads such a file and **×** deletes without asking. Staged changes are not saved. Saved configs are in `~/.local/share/bspwn/themer-configs/`.
+
 **In a terminal:** `themer tui` edits the same terminal and tmux colours without a window, also inside tmux or over ssh. `↑` `↓` choose the colour, `Tab` the terminal, `h` `s` `b` and `←` `→` move the sliders (`Shift`: steps of 10), `#` types a hex value, `y` / `p` copy and paste, `u` undoes, `m` gives every terminal the same colours, `w` writes and reloads, `q` quits. The mouse works too. xterm shows new colours in new windows only.
 
 Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), saturation and brightness sliders with their percentages, an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps. The HEX box takes only 0-9 and A-F. `Enter` in a colour or number box applies the staged changes, like **Apply Changes**.

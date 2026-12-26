@@ -13,6 +13,7 @@ import palette  # noqa: E402
 import store  # noqa: E402
 import ui  # noqa: E402
 import wallpaper  # noqa: E402
+from menu_configs import ConfigsButton  # noqa: E402
 from staged import Staged  # noqa: E402
 
 PAGES = (("themes", "Themes"), ("fonts", "Fonts"), ("wallpaper", "Wallpaper"), ("create", "Create"),
@@ -32,6 +33,7 @@ class Studio:
         ui.on_submit = self.apply
         self._extract()
 
+        self.themer = themer
         self.staged = Staged()
         self.staged.listeners.append(self._staged_changed)
         self.window = Gtk.Window(title="Themer")
@@ -155,6 +157,7 @@ class Studio:
         self.bar.pack_start(text, True, True, 0)
         self.bar.pack_end(self.apply_button, False, False, 0)
         self.bar.pack_end(self.revert_button, False, False, 0)
+        self.bar.pack_end(ConfigsButton(self, self.themer), False, False, 0)
         return self.bar
 
     def page(self, key):
@@ -187,6 +190,18 @@ class Studio:
             self.pages[key].on_show()
         self.nav[key].set_active(True)
         self._compact(self.level)
+
+    def reload(self):
+        """Read the desktop again: every tab is rebuilt when next shown."""
+        key = self.stack.get_visible_child_name()
+        for name in self.shown:
+            for child in self.stack.get_child_by_name(name).get_children():
+                child.destroy()
+        self.pages.clear()
+        self.shown.clear()
+        self._extract()
+        ui.ColorField.quick = palette.quick()
+        self.goto(key)
 
     def say(self, text, error=False):
         self.message.set_text(text)

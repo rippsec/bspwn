@@ -6,6 +6,7 @@
 Nothing is written outside a temporary directory and the desktop is not touched.
 """
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "themer"))
 
 import bar  # noqa: E402
 import colors  # noqa: E402
+import configs  # noqa: E402
 import creator  # noqa: E402
 import spans  # noqa: E402
 import terminal  # noqa: E402
@@ -391,6 +393,50 @@ class Staging(unittest.TestCase):
         staged.put("bar", "bar", str, lambda: done.append(1))
         staged.revert()
         self.assertEqual((done, staged.labels()), ([1], []))
+
+
+class Configs(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        patcher = mock.patch.object(configs, "DIR", self.tmp / "configs")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        now = {"format": configs.FORMAT, "theme": {}, "fonts": {}, "wallpaper": None, "colors": {"dunst.bg": "#111111"},
+               "terminal": {}, "windows": {}, "gaps": {"OUTER_GAP": 8}, "bar": {}}
+        patcher = mock.patch.object(configs, "snapshot", lambda _themer: json.loads(json.dumps(now)))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_save_export_import_delete(self):
+        configs.save("mine", None)
+        configs.export("mine", self.tmp / "mine.json")
+        self.assertEqual(configs.add(self.tmp / "mine.json"), "mine 2")  # never overwrites
+        configs.delete("mine")
+        self.assertEqual(configs.names(), ["mine 2"])
+
+    def test_bad_names_and_files_are_refused(self):
+        for name in ("", ".hidden", "a/b", "x" * 61):
+            with self.assertRaises(ValueError):
+                configs.save(name, None)
+        (self.tmp / "other.json").write_text('{"a": 1}')
+        with self.assertRaises(ValueError):
+            configs.add(self.tmp / "other.json")
+
+    def test_load_writes_only_differences_of_the_right_type(self):
+        configs.save("a", None)
+        with mock.patch.object(configs.bar, "apply") as bar_apply, mock.patch.object(configs.colors, "apply") as paint:
+            configs.load("a", None)
+            bar_apply.assert_not_called()
+            paint.assert_not_called()
+            data = configs.read(configs.DIR / "a.json")
+            data["gaps"] = {"OUTER_GAP": "8; reboot"}
+            data["colors"] = {"dunst.bg": "#222222", "unknown.key": "x"}
+            configs._write(configs.DIR / "a.json", data)
+            with self.assertRaisesRegex(RuntimeError, "wrong type"):
+                configs.load("a", None)
+            bar_apply.assert_not_called()
+            paint.assert_called_once_with({"dunst.bg": "#222222"})
 
 
 if __name__ == "__main__":

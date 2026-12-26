@@ -307,6 +307,8 @@ themer --font "DejaVu Sans Mono" --size 12 --for polybar
 themer --weight Bold                                  # weight only
 ```
 
+**Configs** (bottom bar, on every tab) keeps whole setups: **Save current** stores themes, fonts, wallpaper, bar, windows and colours under a name; **Load** applies one at once, **Export** writes it to a file (the wallpaper is inside it), **Import…** reads such a file and **×** deletes without asking. Staged changes are not saved. Saved configs are in `~/.local/share/bspwn/themer-configs/`.
+
 The **Wallpaper** tab shows the bundled pictures and `~/Pictures/wallpapers`, with search and a **Current** badge. Click stages a picture, double-click (or **Set now**) sets it at once; **Choose file…** takes any image (`themer --wallpaper IMAGE`, `themer --wallpaper default` to restore). **Folder…** lists another folder instead, such as `/usr/share/backgrounds/kali-16x9`, and remembers it; **Default folders** goes back (`themer --wallpaper-folder DIR|default`, `themer --list-wallpapers`).
 
 The **Create** tab typesets one line of text as a wallpaper. Set the default style (font, weight, size, colour, italic, tracking), then select any letters to give them their own colour, weight, slant, size, rise or letter spacing. The canvas is a solid colour (with swatches taken from the current wallpaper), transparent, or the current wallpaper; the frame is none, single or double. The preview is the real Pango rendering at the screen size, 1366×768 or a custom size, with an optional safe-area guide; **Set as wallpaper** applies it and **Export PNG…** saves it, keeping transparency. From a terminal:

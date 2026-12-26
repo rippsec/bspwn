@@ -4,6 +4,7 @@
 """themer - live GTK / icon theme switcher for the bspwn rice.
 
 GUI:  themer.py [--page NAME]        themes, fonts, wallpaper, bar, windows and system colours, staged until Apply
+                                    (its Configs button saves, loads, exports, imports and deletes all of it)
 CLI:  themer.py --gtk NAME --icons NAME   apply without a window
       themer.py --list | --current
       themer.py --outer-gap N --island-gap N  gap around the screen / between bar islands

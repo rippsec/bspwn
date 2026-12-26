@@ -1,6 +1,6 @@
 # BSPWN user manual
 
-*Using it, changing it, making it yours.* Built 2026-12-25 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
+*Using it, changing it, making it yours.* Built 2026-12-26 from the repository. This manual has a printable PDF ([BSPWN-manual.pdf](BSPWN-manual.pdf)),
 a one-page [cheatsheet](BSPWN-cheatsheet.md) ([PDF](BSPWN-cheatsheet.pdf)) and an [interactive version](interactive.html) you open in a browser to practise the keys.
 
 ## Contents
@@ -575,6 +575,8 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 | Windows | bspwm border style, widths, gaps and colours |
 | System | one colour for several places: bar, windows, tmux, terminals, notifications, rofi |
 | Terminal | colours of kitty, Alacritty, xterm, GNOME Terminal and tmux, all at once or one by one |
+
+**Configs** (bottom bar, on every tab) keeps whole setups: **Save current** stores themes, fonts, wallpaper, bar, windows and colours under a name; **Load** applies one at once, **Export** writes it to a file (the wallpaper is inside it), **Import…** reads such a file and **×** deletes without asking. Staged changes are not saved. Saved configs are in `~/.local/share/bspwn/themer-configs/`.
 
 **In a terminal:** `themer tui` edits the same terminal and tmux colours without a window, also inside tmux or over ssh. `↑` `↓` choose the colour, `Tab` the terminal, `h` `s` `b` and `←` `→` move the sliders (`Shift`: steps of 10), `#` types a hex value, `y` / `p` copy and paste, `u` undoes, `m` gives every terminal the same colours, `w` writes and reloads, `q` quits. The mouse works too. xterm shows new colours in new windows only.
 
