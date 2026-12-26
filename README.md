@@ -42,7 +42,7 @@ It targets Debian/Kali (apt) and was only run on one ThinkPad; for anything else
 
 ## Reading the screen
 
-Three parts: the **bar** (top), the optional **HUD** (right, off by default: `CONKY=1` in the mode profile turns it on) and the **wallpaper** (`scripts/wallpaper/gen_rippsec.py`: flat `#D8DEE9` with a centred word in `#4C566A`). `./install.sh -wallpaper` (also in `-full`) makes a personal version with your user name, saved to `~/.local/share/bspwn/wallpaper.jpg`; delete it to go back to the default. The wallpaper in the screenshots was made with Themer's **Create** tab.
+Three parts: the **bar** (top), the optional **HUD** (right, off by default: `CONKY=1` in the mode profile turns it on) and the **wallpaper** (`scripts/wallpaper/gen_rippsec.py`: flat `#151515` with a centred word in `#f0f0f0` and a red `#e06c75` asterisk). `./install.sh -wallpaper` (also in `-full`) makes a personal version with your user name, saved to `~/.local/share/bspwn/wallpaper.jpg`; delete it to go back to the default. Its font, BigBlueTermPlus Nerd Font Mono, is not bundled: without it the personal version is drawn in Atkinson Hyperlegible Mono.
 
 ### The bar, symbol by symbol
 

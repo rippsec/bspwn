@@ -556,7 +556,7 @@ Options:
   -pkg        Install system packages only
   -fonts      Install fonts only
   -themes     Install GTK/Qt themes only
-  -wallpaper  Generate the personal wallpaper (BSPWN layout with your user name in capitals)
+  -wallpaper  Generate the personal wallpaper (the default one with your user name)
   -config     Link configuration files only
   -nvim       Install Neovim only
   -obsidian   Install Obsidian only

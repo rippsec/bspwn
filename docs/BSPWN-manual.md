@@ -57,7 +57,7 @@ a one-page [cheatsheet](BSPWN-cheatsheet.md) ([PDF](BSPWN-cheatsheet.pdf)) and a
 **bspwn** is a complete desktop for Linux built around the tiling window manager **bspwm**. It is a set of plain text config files plus a few small tools,
 made for a ThinkPad T450, with a muted monochrome look, no neon.
 
-![The desktop: bar on top, a wallpaper made with Themer](screenshots/desktop.png)
+![The desktop: bar on top, default wallpaper](screenshots/desktop.png)
 
 A *tiling* window manager has no overlapping windows that you drag around. It splits the screen into tiles and places every new window in one, so everything is
 visible and everything is reachable from the keyboard. If you have never used one, read [Tiling in five minutes](#tiling-in-five-minutes) first.
@@ -636,7 +636,7 @@ themer create -h        # all options
 
 The design is saved in `~/.local/share/bspwn/wallpaper-design.json`; options change only what they name. A large line width gives a solid block border; a margin of about 40 px keeps the frame clear of the bar.
 
-**Default wallpaper:** flat `#D8DEE9` with a word in `#4C566A` (`assets/wallpaper/rippsec.png`, `gen_rippsec.py --text WORD`). `./install.sh -wallpaper` (also in `-full`) runs it with `--user` and saves the result to `~/.local/share/bspwn/wallpaper.jpg`, used when it exists. Delete that file to go back to the default. The screenshots show one made with Themer's Create tab.
+**Default wallpaper:** flat `#151515` with a word in `#f0f0f0` and a red `#e06c75` asterisk (`assets/wallpaper/rippsec.png`, `gen_rippsec.py --text WORD`). `./install.sh -wallpaper` (also in `-full`) runs it with `--user` and saves the result to `~/.local/share/bspwn/wallpaper.jpg`, used when it exists. Delete that file to go back to the default. Its font, BigBlueTermPlus Nerd Font Mono, is not bundled: without it the generator uses Atkinson Hyperlegible Mono.
 
 # 10. Lock screen and idle
 

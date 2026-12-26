@@ -97,7 +97,7 @@ Almost everything else is a variation: add <kbd>Shift</kbd> to do the "bigger" v
 <li><a href="#how">How do I change...?</a>: recipes with copy buttons</li></ul></div></div>
 <p style="color:var(--dim)">The printable <a href="BSPWN-manual.pdf">PDF manual</a> and <a href="BSPWN-cheatsheet.pdf">cheatsheet</a> are next to this file. Built ${esc(D.built)}.</p>`}
 // ---- 2 bar
-const XS=[29,162,288,322,356,444,495,547,599,650,801,945,1071,1355,1388,1428,1461,1484,1507,1531,1570];
+const XS=[22,155,281,315,349,450,500,551,602,651,800,945,1099,1366,1397,1437,1469,1492,1516,1539,1578];
 function rBar(m){m.innerHTML=`<h2>Tour of the bar</h2><p class="lead">Click a numbered circle (or a row) to see what it is and what the mouse does.</p>
 <div class="imgwrap" id="bw"><img src="screenshots/polybar.png" alt="the polybar with numbered symbols"></div><div class="card" id="bi">Pick a symbol.</div><div class="card"><table id="bt"></table></div>`;
 const w=$('#bw');D.bar.forEach((b,i)=>{const h=document.createElement('button');h.className='hot';h.style.left=(XS[i]/16)+'%';h.title=b[2];h.onclick=()=>pick(i);w.append(h)});
