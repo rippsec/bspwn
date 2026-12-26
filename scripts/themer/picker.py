@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
-"""The colour picker: saturation/brightness field, hue and opacity strips, eyedropper, HEX/RGB/HSL and swatches."""
+"""The colour picker: saturation/brightness field, hue, opacity, saturation and darkness strips, eyedropper,
+HEX/RGB/HSL and swatches."""
 import colorsys
 import math
 import re
@@ -152,6 +153,16 @@ class Picker(Gtk.Box):
         self.copy_button = self._icon("edit-copy-symbolic", "Copy", self._copy)
         row.pack_start(self.copy_button, False, False, 0)
 
+        self.sat_strip = Surface(self._paint_sat, self._sat_moved, 200, 17, 6, flat=True)
+        self.dark_strip = Surface(self._paint_dark, self._dark_moved, 200, 17, 6, flat=True)
+        sliders = Gtk.Grid(column_spacing=8, row_spacing=4)
+        self.amounts = []  # percent readouts: saturation, darkness
+        for i, (title, strip) in enumerate((("Saturation", self.sat_strip), ("Darkness", self.dark_strip))):
+            self.amounts.append(Gtk.Label(width_chars=4, xalign=1))
+            sliders.attach(Gtk.Label(label=title, xalign=0), 0, i, 1, 1)
+            sliders.attach(strip, 1, i, 1, 1)
+            sliders.attach(self.amounts[i], 2, i, 1, 1)
+
         self.formats = Gtk.ComboBoxText()
         for form in FORMATS:
             self.formats.append(form, form)
@@ -165,7 +176,7 @@ class Picker(Gtk.Box):
         values.pack_start(self.entry, True, True, 0)
         if alpha:
             values.pack_start(self.percent, False, False, 0)
-        for child in (self.field, row, values):
+        for child in (self.field, row, sliders, values):
             self.pack_start(child, False, False, 0)
 
         for title, colors in groups:
@@ -211,6 +222,10 @@ class Picker(Gtk.Box):
         self.field.place(self.sat, 1 - self.val, solid)
         self.hue_strip.place(self.hue, 0.5, colorsys.hsv_to_rgb(self.hue, 1, 1))
         self.alpha_strip.place(self.opacity, 0.5, solid)
+        self.sat_strip.place(self.sat, 0.5, solid)
+        self.dark_strip.place(1 - self.val, 0.5, solid)
+        for label, amount in zip(self.amounts, (self.sat, 1 - self.val)):
+            label.set_text(f"{round(amount * 100)}%")
         self.quiet = True
         if typing is not self.entry:
             self.entry.set_text(to_text(self.color(), Picker.form))
@@ -232,6 +247,14 @@ class Picker(Gtk.Box):
 
     def _alpha_moved(self, x, _y):
         self.opacity = x
+        self._moved()
+
+    def _sat_moved(self, x, _y):
+        self.sat = x
+        self._moved()
+
+    def _dark_moved(self, x, _y):
+        self.val = 1 - x
         self._moved()
 
     # ---- painting
@@ -258,6 +281,19 @@ class Picker(Gtk.Box):
         shade = cairo.LinearGradient(0, 0, w, 0)
         shade.add_color_stop_rgba(0, *solid, 0)
         shade.add_color_stop_rgba(1, *solid, 1)
+        cr.set_source(shade)
+        cr.paint()
+
+    def _paint_sat(self, cr, w, _h):
+        self._paint_ramp(cr, w, (self.hue, 0, self.val), (self.hue, 1, self.val))
+
+    def _paint_dark(self, cr, w, _h):
+        self._paint_ramp(cr, w, (self.hue, self.sat, 1), (self.hue, self.sat, 0))
+
+    def _paint_ramp(self, cr, w, start, end):
+        shade = cairo.LinearGradient(0, 0, w, 0)
+        for offset, hsv in ((0, start), (1, end)):
+            shade.add_color_stop_rgb(offset, *colorsys.hsv_to_rgb(*hsv))
         cr.set_source(shade)
         cr.paint()
 

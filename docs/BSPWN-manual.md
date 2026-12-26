@@ -578,7 +578,7 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 
 **In a terminal:** `themer tui` edits the same terminal and tmux colours without a window, also inside tmux or over ssh. `↑` `↓` choose the colour, `Tab` the terminal, `h` `s` `b` and `←` `→` move the sliders (`Shift`: steps of 10), `#` types a hex value, `y` / `p` copy and paste, `u` undoes, `m` gives every terminal the same colours, `w` writes and reloads, `q` quits. The mouse works too. xterm shows new colours in new windows only.
 
-Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps.
+Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), saturation and darkness sliders with their percentages, an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps.
 
 Headless: `themer --gtk NAME --icons NAME`, `themer --list`, `themer --current`, `themer --outer-gap N --island-gap N`, `themer create -h`.
 
