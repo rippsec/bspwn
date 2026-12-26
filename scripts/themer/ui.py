@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
 """Widget kit of the Themer window: fonts, colour modes, panels, pickers and numeric fields."""
-import colorsys
 import ctypes
 from pathlib import Path
 
@@ -18,9 +17,11 @@ import store  # noqa: E402
 HERE = Path(__file__).resolve().parent
 MODES = {
     "dark": {"bg": "#17181b", "surface": "#1f2125", "ink": "#e4dfd3", "muted": "#a19d93", "rule": "#43464e",
-             "grid": "#3a414d", "shade": "#000000", "accent_primary": "#e06c75", "accent_secondary": "#1f4fa3"},
+             "grid": "#3a414d", "shade": "#000000", "accent_primary": "#e06c75", "on_accent": "#17181b",
+             "accent_secondary": "#1f4fa3"},
     "paper": {"bg": "#ece7da", "surface": "#f5f1e6", "ink": "#1d2430", "muted": "#545c69", "rule": "#b3ae9f",
-              "grid": "#8fa3c4", "shade": "#8a7f66", "accent_primary": "#b23a48", "accent_secondary": "#1f4fa3"},
+              "grid": "#8fa3c4", "shade": "#8a7f66", "accent_primary": "#b23a48", "on_accent": "#f5f1e6",
+              "accent_secondary": "#1f4fa3"},
 }
 
 
@@ -184,23 +185,26 @@ class Segmented(Gtk.Box):
         self.quiet = False
 
 
-def _chip(color, width=22, height=18):
+def _chip(color, width=22, height=18, radius=3):
     area = Gtk.DrawingArea()
     area.set_size_request(width, height)
     area.color = color
 
     def draw(widget, cr):
-        for x in range(0, width, 6):  # checkerboard under transparency
-            for y in range(0, height, 6):
-                cr.set_source_rgb(*[0.62 if (x + y) % 12 else 0.4] * 3)
-                cr.rectangle(x, y, min(6, width - x), min(6, height - y))
-                cr.fill()
+        import picker
+        # centred at its own size: a button may give it more room
+        cr.translate((widget.get_allocated_width() - width) // 2, (widget.get_allocated_height() - height) // 2)
+        picker.rounded(cr, 0.5, 0.5, width - 1, height - 1, radius)
+        path = cr.copy_path()
+        cr.clip()
+        if len(widget.color) == 9:
+            picker.checkers(cr, width, height)
         cr.set_source_rgba(*rgba_of(widget.color))
-        cr.rectangle(0, 0, width, height)
-        cr.fill()
+        cr.paint()
+        cr.reset_clip()
+        cr.append_path(path)
         cr.set_source_rgba(0.5, 0.5, 0.5, 0.7)  # outline: a swatch as dark as the panel stays visible
         cr.set_line_width(1)
-        cr.rectangle(0.5, 0.5, width - 1, height - 1)
         cr.stroke()
 
     area.connect("draw", draw)
@@ -208,21 +212,23 @@ def _chip(color, width=22, height=18):
 
 
 class ColorField(Gtk.MenuButton):
-    """Swatch + hex. The popover has hex entry, HSL (and alpha) sliders, the theme palette and recent colours."""
+    """Swatch + hex. Its popover is the colour picker (picker.py)."""
 
     quick = []       # filled by the window: colours taken from the live configs
     extracted = []   # colours of the current wallpaper
 
     def __init__(self, value, on_change=None, alpha=False):
         super().__init__()
-        self.on_change, self.alpha, self.value, self.quiet = on_change, alpha, value.lower(), False
+        self.on_change, self.alpha, self.value = on_change, alpha, value.lower()
+        self.picker = None
         self.chip = _chip(self.value)
         self.text = label(self.value, "mono", width_chars=9)
         self.add(box(self.chip, self.text))
         add_class(self, "swatch")
         self.pop = Gtk.Popover()
+        add_class(self.pop, "picker")
         self.set_popover(self.pop)
-        self.pop.connect("closed", lambda *_: store.remember_color(self.value))
+        self.pop.connect("closed", self._closed)
         self.connect("toggled", self._open)
 
     def get(self):
@@ -234,74 +240,40 @@ class ColorField(Gtk.MenuButton):
         self.chip.queue_draw()
         self.text.set_text(self.value)
 
-    def _pick(self, value, sync=True):
+    def _pick(self, value):
         self.set(value if self.alpha else value[:7])
-        if sync and self.pop.get_child():  # the sliders exist once the popover has been opened
-            self._sync()
         if self.on_change:
             self.on_change(self.value)
 
-    def _sync(self):
-        self.quiet = True
-        r, g, b, a = rgba_of(self.value)
-        h, l, s = colorsys.rgb_to_hls(r, g, b)
-        for slider, v in zip(self.sliders, (h * 360, s * 100, l * 100, a * 100)):
-            slider.set(v)
-        self.entry.set_text(self.value)
-        self.quiet = False
-
-    def _from_sliders(self, _value):
-        if self.quiet:
-            return
-        h, s, l = (self.sliders[i].get() for i in range(3))
-        alpha = self.sliders[3].get() / 100 if self.alpha else 1.0
-        self._pick(hex_of(colorsys.hls_to_rgb(h / 360, l / 100, s / 100), alpha), sync=False)
-        self.quiet = True
-        self.entry.set_text(self.value)
-        self.quiet = False
-
-    def _typed(self, entry):
-        value = entry.get_text().strip()
-        value = value if value.startswith("#") else "#" + value
-        if not self.quiet and richtext.COLOR.fullmatch(value) and value.lower() != self.value:
-            self._pick(value)
+    def _closed(self, *_):
+        if self.value != self.opened:
+            store.remember_color(self.value)
 
     def _open(self, *_):
         if not self.get_active():
             return
-        old = self.pop.get_child()
-        if old:
-            old.destroy()
-        self.entry = Gtk.Entry(width_chars=10)
-        self.entry.connect("activate", self._typed)
-        self.entry.connect("changed", self._typed)
-        content = box(self.entry, vertical=True, spacing=6)
-        content.set_size_request(250, -1)
-        self.sliders = []
-        for name, high in (("Hue", 360), ("Sat", 100), ("Light", 100), ("Alpha", 100)):
-            slider = Numeric(0, high, 0, self._from_sliders)
-            self.sliders.append(slider)
-            if name != "Alpha" or self.alpha:
-                row = box(label(name, "readout", width_chars=5))
-                row.pack_start(slider, True, True, 0)
-                content.pack_start(row, False, False, 0)
-        groups = [("THEME", self.quick), ("WALLPAPER", self.extracted), ("RECENT", store.load()["recent"])]
-        for title, colors in groups:
-            if not colors:
-                continue
-            flow = Gtk.Grid(column_spacing=3, row_spacing=3)
-            for i, color in enumerate(colors[:16]):
-                item = add_class(Gtk.Button(tooltip_text=color), "swatch")
-                item.add(_chip(color, 18, 16))
-                item.connect("clicked", lambda _b, c=color: self._pick(c))
-                flow.attach(item, i % 8, i // 8, 1, 1)
-            content.pack_start(label(title, "eyebrow"), False, False, 0)
-            content.pack_start(flow, False, False, 0)
-        if self.alpha:
-            content.pack_start(button("Transparent", lambda: self._pick("#00000000")), False, False, 0)
-        self.pop.add(content)
-        self._sync()
-        content.show_all()
+        from picker import Picker
+        if self.picker:
+            self.picker.destroy()
+        self.opened = self.value
+        groups = (("THEME", self.quick), ("WALLPAPER", self.extracted), ("RECENT", store.load()["recent"]))
+        self.picker = Picker(self.value, self.alpha, groups, self._pick, self._eyedropper)
+        self.pop.add(self.picker)
+        self.picker.show_all()
+
+    def _eyedropper(self):
+        """Close the popover (it holds the pointer), pick a pixel, then open it again on the result."""
+        from picker import pick_from_screen
+
+        def done(color):
+            if color:
+                self._pick(color + self.value[7:])  # the opacity stays
+                store.remember_color(self.value)
+            self.set_active(True)
+
+        self.set_active(False)
+        self.pop.popdown()
+        GLib.timeout_add(250, lambda: pick_from_screen(done) and False)
 
 
 class FontPicker(Gtk.MenuButton):

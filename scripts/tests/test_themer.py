@@ -219,6 +219,27 @@ class Colors(unittest.TestCase):
             self.assertNotEqual(colors.current(home)["tmux.quiet"], "#123456")
 
 
+class PickerText(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import picker
+        except (ImportError, ValueError) as e:
+            raise unittest.SkipTest(f"GTK is not available: {e}")
+        cls.picker = picker
+
+    def test_every_format_reads_back(self):
+        for color in ("#000000", "#ffffff", "#ff0000", "#6366f1", "#e06c75"):
+            for form in ("HEX", "RGB"):
+                self.assertEqual(self.picker.from_text(self.picker.to_text(color, form), form), color)
+        self.assertEqual(self.picker.to_text("#ff0000", "HSL"), "0, 100%, 50%")
+        self.assertEqual(self.picker.from_text("0, 100%, 50%", "HSL"), "#ff0000")
+
+    def test_unfinished_text_is_no_colour(self):
+        for text, form in (("#12", "HEX"), ("1, 2", "RGB"), ("300, 0, 0", "RGB"), ("10, 200%, 5%", "HSL")):
+            self.assertIsNone(self.picker.from_text(text, form))
+
+
 class Staging(unittest.TestCase):
     def test_apply_order_and_failures_stay_staged(self):
         done, staged = [], Staged()

@@ -326,6 +326,8 @@ The **Windows** tab sets bspwm's borders: a plain line or a line plus inner gap,
 
 The **System** tab gives one colour to several places at once. Each role (lines, quiet lines, background, text, accent, and the line width) lists where it can go: bar, windows, tmux, kitty, Alacritty, notifications and rofi. Ticked places follow the role, unticking gives a place its own colour back, and **Use everywhere** ticks them all. Menus, the calendar, the tray and notifications copy the bar's frame by themselves. GTK and Qt apps keep the colours of their theme.
 
+Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps.
+
 The window's own fonts, Newsreader and IBM Plex Mono (both SIL Open Font License, texts beside them in `scripts/themer/typefaces/`), are loaded only by Themer and are not installed system-wide.
 
 The drop-downs follow the bar: `polybar/launch.sh` writes its geometry for the rofi search bar and boxes, the calendar, the tray drawer and dunst (`~/.cache/bspwn/bar.rasi` and `dunst/dunstrc.d/60-bar.conf`), so their positions need no hand edits. When the bar has a border, the launcher, the rofi boxes, the calendar and notifications copy its size and colour (critical notifications stay bright).

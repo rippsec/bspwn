@@ -59,7 +59,7 @@ window.studio button {
 window.studio button:hover { border-color: @ink; }
 window.studio button:active { box-shadow: 0 0 0 alpha(@shade, 0); margin-top: 2px; margin-bottom: -2px; }
 window.studio button:checked { background-color: @ink; color: @bg; border-color: @ink; }
-window.studio button.primary { background-color: @accent_primary; border-color: @accent_primary; color: #17181b; font-weight: 600; }
+window.studio button.primary { background-color: @accent_primary; border-color: @accent_primary; color: @on_accent; font-weight: 600; }
 window.studio button.secondary { background-color: @accent_secondary; border-color: @accent_secondary; color: #f4f1e8; }
 window.studio button:disabled { box-shadow: none; background-color: transparent; border-color: alpha(@rule, 0.6); }
 
@@ -85,7 +85,7 @@ window.studio scale slider {
 window.studio scale slider:hover { background-color: @accent_primary; min-height: 20px; margin: -10px 0; }
 
 window.studio check, window.studio radio { background-image: none; background-color: @bg; border: 1px solid @muted; border-radius: 1px; box-shadow: none; color: @ink; }
-window.studio check:checked { background-color: @accent_primary; color: #17181b; }
+window.studio check:checked { background-color: @accent_primary; color: @on_accent; }
 window.studio switch { background-image: none; background-color: @rule; border: 1px solid @rule; border-radius: 1px; }
 window.studio switch:checked { background-color: @accent_primary; }
 window.studio switch slider { background-image: none; background-color: @muted; border-radius: 0; border: none; box-shadow: none; }
@@ -104,6 +104,19 @@ window.studio flowboxchild:selected { background-color: alpha(@accent_secondary,
 .on-picture { background-color: @surface; }
 
 window.studio popover { background-color: @surface; border: 1px solid @ink; border-radius: 0; padding: 8px; color: @ink; }
+
+/* colour picker */
+window.studio popover.picker { padding: 12px; border: 1px solid @rule; border-radius: 10px; }
+window.studio button.tool { background-color: transparent; border-color: transparent; box-shadow: none; padding: 4px; border-radius: 5px; }
+window.studio button.tool:hover { border-color: @rule; }
+window.studio button.tool.done { color: @accent_primary; border-color: @accent_primary; }
+window.studio button.dot { background-color: transparent; border: none; box-shadow: none; padding: 0; min-height: 0; min-width: 0; }
+window.studio button.dot:hover, window.studio button.dot:focus { opacity: 0.75; }
+.values { border: 1px solid @rule; border-radius: 7px; background-color: @bg; }
+window.studio .values entry, window.studio .values button, window.studio .values combobox {
+  border: none; border-radius: 7px; box-shadow: none; background-color: transparent; }
+window.studio .values entry { border-left: 1px solid @rule; border-radius: 0; font-size: 13px; }
+window.studio .values button { font-family: "IBM Plex Mono"; font-size: 11px; color: @muted; margin: 0; }
 
 .stagebar { background-color: @surface; border-top: 1px solid @rule; padding: 7px 18px; }
 .stagebar.dirty { border-top: 2px solid @accent_primary; }

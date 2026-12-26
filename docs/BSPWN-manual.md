@@ -575,6 +575,8 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 | Windows | bspwm border style, widths, gaps and colours |
 | System | one colour for several places: bar, windows, tmux, terminals, notifications, rofi |
 
+Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps.
+
 Headless: `themer --gtk NAME --icons NAME`, `themer --list`, `themer --current`, `themer --outer-gap N --island-gap N`, `themer create -h`.
 
 The drop-downs follow the bar: `polybar/launch.sh` writes its geometry for the rofi search bar and boxes, the calendar, the tray drawer and dunst (`~/.cache/bspwn/bar.rasi` and `dunst/dunstrc.d/60-bar.conf`), so their positions need no hand edits. When the bar has a border, the launcher, the rofi boxes, the calendar and notifications copy its size and colour (critical notifications stay bright).
