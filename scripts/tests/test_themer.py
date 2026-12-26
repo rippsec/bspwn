@@ -350,6 +350,15 @@ class PickerText(unittest.TestCase):
         self.assertEqual(self.picker.to_text("#ff0000", "HSL"), "0, 100%, 50%")
         self.assertEqual(self.picker.from_text("0, 100%, 50%", "HSL"), "#ff0000")
 
+    def test_typed_characters(self):
+        self.assertEqual(self.picker.typed_text("#a1b2c3", "HEX"), "A1B2C3")
+        self.assertEqual(self.picker.typed_text("f", "HEX"), "F")
+        for bad in ("g", "#", "-", " ", "12x"):
+            self.assertFalse(self.picker.typed_text(bad, "HEX"), bad)
+        self.assertEqual(self.picker.typed_text("1, 2, 3", "RGB"), "1, 2, 3")
+        self.assertIsNone(self.picker.typed_text("a", "RGB"))
+        self.assertIsNone(self.picker.typed_text("%", "RGB"))
+
     def test_unfinished_text_is_no_colour(self):
         for text, form in (("#12", "HEX"), ("1, 2", "RGB"), ("300, 0, 0", "RGB"), ("10, 200%, 5%", "HSL")):
             self.assertIsNone(self.picker.from_text(text, form))

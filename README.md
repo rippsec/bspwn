@@ -342,7 +342,7 @@ The **Terminal** tab edits the colours of kitty, Alacritty, xterm, GNOME Termina
 
 The mouse works too: click a colour or a terminal, drag a slider, scroll the list. `≠` marks a colour that is not the same in every terminal, and the contrast with its background is shown beside each one.
 
-Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), saturation and brightness sliders with their percentages, an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps.
+Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), saturation and brightness sliders with their percentages, an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps. The HEX box takes only 0-9 and A-F. `Enter` in a colour or number box applies the staged changes, like **Apply Changes**.
 
 The window's own fonts, Newsreader and IBM Plex Mono (both SIL Open Font License, texts beside them in `scripts/themer/typefaces/`), are loaded only by Themer and are not installed system-wide.
 

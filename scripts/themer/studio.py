@@ -29,6 +29,7 @@ class Studio:
         settings.set_property("gtk-application-prefer-dark-theme", self.mode == "dark")
         ui.set_mode(self.mode)
         ui.ColorField.quick = palette.quick()
+        ui.on_submit = self.apply
         self._extract()
 
         self.staged = Staged()

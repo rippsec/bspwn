@@ -42,6 +42,15 @@ def from_text(text, form):
     return ui.hex_of(colorsys.hls_to_rgb(a / 360, c / 100, b / 100))
 
 
+def typed_text(text, form):
+    """What typing or pasting `text` puts in the value box, or None when it has a character the format lacks.
+    HEX takes 0-9 and A-F (upper-cased; a pasted leading "#" is dropped)."""
+    if form == "HEX":
+        text = text.strip().removeprefix("#")
+        return text.upper() if re.fullmatch(r"[0-9a-fA-F]*", text) else None
+    return text if re.fullmatch(r"[0-9, %]*" if form == "HSL" else r"[0-9, ]*", text) else None
+
+
 def rounded(cr, x, y, w, h, radius):
     cr.new_sub_path()
     for cx, cy, start in ((x + w - radius, y + radius, -90), (x + w - radius, y + h - radius, 0),
@@ -136,9 +145,9 @@ class Picker(Gtk.Box):
 
     form = "HEX"  # shared: the next picker opens in the format used last
 
-    def __init__(self, color, alpha, groups, changed, eyedropper):
+    def __init__(self, color, alpha, groups, changed, eyedropper, submit):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=9)
-        self.alpha, self.changed, self.quiet = alpha, changed, False
+        self.alpha, self.changed, self.submit, self.quiet = alpha, changed, submit, False
         self.hue = self.sat = 0.0
         self.val, self.opacity = 1.0, 1.0
 
@@ -169,8 +178,13 @@ class Picker(Gtk.Box):
         self.formats.connect("changed", self._format)
         self.entry = Gtk.Entry(width_chars=13, hexpand=True)
         self.entry.connect("changed", self._typed)
+        self._limit(self.entry, lambda text: typed_text(text, Picker.form))
+        self._limit_length()
         self.percent = Gtk.Entry(width_chars=5, xalign=1, tooltip_text="Opacity")
         self.percent.connect("changed", self._typed_percent)
+        self._limit(self.percent, lambda text: text if re.fullmatch(r"[0-9%]*", text) else None)
+        for entry in (self.entry, self.percent):
+            entry.connect("activate", self._entered)
         values = ui.add_class(ui.box(self.formats, spacing=0), "values")
         values.pack_start(self.entry, True, True, 0)
         if alpha:
@@ -299,9 +313,42 @@ class Picker(Gtk.Box):
     # ---- text
     def _format(self, combo):
         Picker.form = combo.get_active_id()
+        self._limit_length()
         self._refresh()
 
+    def _limit_length(self):
+        self.entry.set_max_length((8 if self.alpha else 6) if Picker.form == "HEX" else 0)
+
+    def _limit(self, entry, clean):
+        """Refuse characters as they are typed or pasted."""
+        def insert(_entry, text, _length, _position):
+            wanted = clean(text)
+            if wanted == text:
+                return
+            entry.stop_emission_by_name("insert-text")
+            if wanted:
+                position = entry.get_position()
+                entry.handler_block(handler)
+                entry.insert_text(wanted, position)
+                entry.handler_unblock(handler)
+                GLib.idle_add(entry.set_position, position + len(wanted))
+
+        handler = entry.connect("insert-text", insert)
+
+    def _entered(self, entry):
+        """Enter: save, unless the box holds an unfinished value (it is marked and stays open)."""
+        if entry is self.entry:
+            complete = from_text(entry.get_text(), Picker.form) is not None
+        else:
+            found = re.fullmatch(r"\s*(\d{1,3})\s*%?\s*", entry.get_text())
+            complete = bool(found) and int(found[1]) <= 100
+        if complete:
+            self.submit()
+        else:
+            ui.add_class(entry, "error")
+
     def _typed(self, entry):
+        entry.get_style_context().remove_class("error")
         color = None if self.quiet else from_text(entry.get_text(), Picker.form)
         if not color:
             return
@@ -314,6 +361,7 @@ class Picker(Gtk.Box):
         self.changed(self.color())
 
     def _typed_percent(self, entry):
+        entry.get_style_context().remove_class("error")
         found = re.fullmatch(r"\s*(\d{1,3})\s*%?\s*", entry.get_text())
         if self.quiet or not found or int(found[1]) > 100:
             return

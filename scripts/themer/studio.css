@@ -108,6 +108,7 @@ window.studio popover { background-color: @surface; border: 1px solid @ink; bord
 
 /* colour picker */
 window.studio popover.picker { padding: 12px; border: 1px solid @rule; border-radius: 10px; }
+window.studio popover.picker entry.error { border-color: @accent_primary; color: @accent_primary; }
 window.studio button.tool { background-color: transparent; border-color: transparent; box-shadow: none; padding: 4px; border-radius: 5px; }
 window.studio button.tool:hover { border-color: @rule; }
 window.studio button.tool.done { color: @accent_primary; border-color: @accent_primary; }

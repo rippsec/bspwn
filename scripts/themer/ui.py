@@ -112,6 +112,14 @@ def rgba_of(color):
     return (*values, 1.0) if len(values) == 3 else tuple(values)
 
 
+on_submit = None  # set by the window: what Enter in a colour or number box does
+
+
+def submit():
+    if on_submit:
+        on_submit()
+
+
 class Numeric(Gtk.Box):
     """Slider and spinbox sharing one value."""
 
@@ -128,6 +136,7 @@ class Numeric(Gtk.Box):
             widget.connect("scroll-event", _pass_scroll)
         self.pack_start(scale, True, True, 0)
         self.pack_start(spin, False, False, 0)
+        spin.connect("activate", lambda w: (w.update(), submit()))  # take the typed number, then save
         self.digits = digits
         self.adjustment.connect("value-changed", self._changed)
 
@@ -257,9 +266,14 @@ class ColorField(Gtk.MenuButton):
             self.picker.destroy()
         self.opened = self.value
         groups = (("THEME", self.quick), ("WALLPAPER", self.extracted), ("RECENT", store.load()["recent"]))
-        self.picker = Picker(self.value, self.alpha, groups, self._pick, self._eyedropper)
+        self.picker = Picker(self.value, self.alpha, groups, self._pick, self._eyedropper, self._submit)
         self.pop.add(self.picker)
         self.picker.show_all()
+
+    def _submit(self):
+        self.set_active(False)
+        self.pop.popdown()
+        submit()
 
     def _eyedropper(self):
         """Close the popover (it holds the pointer), pick a pixel, then open it again on the result."""
