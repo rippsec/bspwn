@@ -157,11 +157,10 @@ class Picker(Gtk.Box):
         self.dark_strip = Surface(self._paint_dark, self._dark_moved, 200, 17, 6, flat=True)
         sliders = Gtk.Grid(column_spacing=8, row_spacing=4)
         self.amounts = []  # percent readouts: saturation, darkness
-        for i, (title, strip) in enumerate((("Saturation", self.sat_strip), ("Darkness", self.dark_strip))):
+        for i, strip in enumerate((self.sat_strip, self.dark_strip)):
             self.amounts.append(Gtk.Label(width_chars=4, xalign=1))
-            sliders.attach(Gtk.Label(label=title, xalign=0), 0, i, 1, 1)
-            sliders.attach(strip, 1, i, 1, 1)
-            sliders.attach(self.amounts[i], 2, i, 1, 1)
+            sliders.attach(strip, 0, i, 1, 1)
+            sliders.attach(self.amounts[i], 1, i, 1, 1)
 
         self.formats = Gtk.ComboBoxText()
         for form in FORMATS:

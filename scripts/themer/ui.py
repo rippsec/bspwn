@@ -276,10 +276,12 @@ class ColorField(Gtk.MenuButton):
         GLib.timeout_add(250, lambda: pick_from_screen(done) and False)
 
 
+# every letter and digit, then the shapes that are easy to confuse and common punctuation
+FONT_SAMPLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789  il1I|  0Oo\n.,;:!?'\"  ()[]{}<>"
+
+
 class FontPicker(Gtk.MenuButton):
     """A searchable font list with a monospace filter; pointing at a name previews it."""
-
-    SAMPLE = "RippSec* 0O 1lI  10:45  CPU 12%"
 
     def __init__(self, mono, everything, active, on_change=None, mono_only=False):
         super().__init__()
@@ -301,7 +303,7 @@ class FontPicker(Gtk.MenuButton):
 
     def _preview(self, name):
         family = GLib.markup_escape_text(name)
-        self.sample.set_markup(f'<span font_family="{family}" size="15000">{GLib.markup_escape_text(self.SAMPLE)}'
+        self.sample.set_markup(f'<span font_family="{family}" size="11000">{GLib.markup_escape_text(FONT_SAMPLE)}'
                                f'</span>')
 
     def _open(self, *_):

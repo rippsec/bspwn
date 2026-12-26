@@ -54,7 +54,7 @@ class FontsPage:
         keep_all = ui.button("Own fonts everywhere", lambda: self._set_all(False))
         self.sample = ui.label("", wrap=True, max_width_chars=30)
         card = ui.panel("Global defaults", "02·A",
-                        ui.label("One voice for the whole desktop.", "heading"),
+                        ui.label("Fonts", "heading"),
                         ui.field("Family", self.globals.picker), ui.field("Weight", self.globals.weight),
                         ui.field("Size", self.globals.size), ui.box(inherit_all, keep_all), self.sample,
                         ui.label("Terminals take monospace fonts only. Sizes are px in the bar, pt elsewhere; "
@@ -131,8 +131,8 @@ class FontsPage:
     def refresh(self):
         shared = self.globals.get()
         family = GLib.markup_escape_text(shared["family"] or "monospace")
-        self.sample.set_markup(f'<span font_family="{family}" size="17000">RippSec* — 10:45\n0O 1lI |{{}}&lt;&gt;'
-                               f'</span>')
+        self.sample.set_markup(f'<span font_family="{family}" size="12000">'
+                               f'{GLib.markup_escape_text(ui.FONT_SAMPLE)}</span>')
         for key, row in self.rows.items():
             inherit = self.switches[key].get_active()
             for widget in (row.picker, row.weight, row.size):
