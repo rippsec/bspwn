@@ -17,7 +17,7 @@ BELOW=$(( EDGE + H + 2 ))
 FRAME=$(awk -F' *= *' '/^\[/{b=($0=="[bar/base]")} b&&$1=="border-size"{s=$2} END{print s+0}' "$CFG")
 FRAME_COL=$(awk -F' *= *' '/^\[/{b=($0=="[bar/base]")} b&&$1=="border-color"{print $2}' "$CFG")
 [[ $FRAME_COL =~ ^#[0-9a-fA-F]{6}$ ]] || FRAME_COL="#111214"
-ROW=$(( H - 2 * FRAME > 18 ? (H - 2 * FRAME - 18) / 2 : 0 ))   # centres the launcher rows (18 px of content)
+ROW=$(( H - 2 * FRAME > 20 ? (H - 2 * FRAME - 20) / 2 : 0 ))   # centres the launcher rows (20 px of content: rofi hides rows that do not fit, and some fonts are taller than 18)
 export PB_Y=$EDGE
 # Bar geometry from the screen width: EDGE + left + ISLAND_GAP + centre + ISLAND_GAP + right + EDGE = width.
 # The config.ini defaults (1600 px layout) are used only when the width cannot be read.
