@@ -55,5 +55,12 @@ else
     pkill -x kdeconnectd
   fi
   printf 'ac\n' > "$STATE"
-  [[ $2 != --force ]] && notify-send -u low "Full power" "AC connected: picom, conky and kdeconnect started" 2>/dev/null
+  # name only what power.conf and the mode profile leave enabled
+  on=()
+  [[ $PICOM == 1 ]] && on+=(picom)
+  [[ $CONKY == 1 ]] && on+=(conky)
+  [[ $KDECONNECT == 1 ]] && on+=(kdeconnect)
+  msg="AC connected"
+  (( ${#on[@]} )) && msg+=": ${on[*]} on"
+  [[ $2 != --force ]] && notify-send -u low "Full power" "$msg" 2>/dev/null
 fi
