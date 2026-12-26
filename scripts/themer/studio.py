@@ -16,7 +16,7 @@ import wallpaper  # noqa: E402
 from staged import Staged  # noqa: E402
 
 PAGES = (("themes", "Themes"), ("fonts", "Fonts"), ("wallpaper", "Wallpaper"), ("create", "Create"),
-         ("bar", "Bar"), ("windows", "Windows"), ("system", "System"))
+         ("bar", "Bar"), ("windows", "Windows"), ("system", "System"), ("terminal", "Terminal"))
 
 
 class Studio:
@@ -61,6 +61,7 @@ class Studio:
         from page_create import CreatePage
         from page_fonts import FontsPage
         from page_system import SystemPage
+        from page_terminal import TerminalPage
         from page_themes import ThemesPage
         from page_wallpaper import WallpaperPage
         from page_windows import WindowsPage
@@ -68,7 +69,7 @@ class Studio:
         return {"themes": lambda: ThemesPage(self, themer), "fonts": lambda: FontsPage(self),
                 "wallpaper": lambda: WallpaperPage(self), "create": lambda: CreatePage(self),
                 "bar": lambda: BarPage(self), "windows": lambda: WindowsPage(self),
-                "system": lambda: SystemPage(self)}
+                "system": lambda: SystemPage(self), "terminal": lambda: TerminalPage(self)}
 
     def _extract(self):
         try:
@@ -133,7 +134,7 @@ class Studio:
         import colors
         system = self.pages.get("system")
         return {"bar": self.page("bar").values(), "windows": self.page("windows").values(),
-                "apps": system.apps if system else colors.current()}
+                "apps": {**(system.apps if system else colors.current()), **self.page("terminal").values()}}
 
     def goto(self, key):
         if key not in self.shown:

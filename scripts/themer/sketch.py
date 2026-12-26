@@ -68,7 +68,7 @@ class Sketch(Gtk.DrawingArea):
         top = edge + bar_h + 2
         half = (self.W - 2 * edge - win["GAP"]) / 2
         tall = self.H - top - edge
-        term_bg, term_fg = apps.get("alacritty.bg", "#111111"), apps.get("alacritty.fg", "#d0cdc6")
+        term_bg, term_fg = apps.get("alacritty.background", "#111111"), apps.get("alacritty.foreground", "#d0cdc6")
         ix, iy, iw, ih = self._window(cr, edge, top, half, tall, win["FOCUSED_COLOR"], win, term_bg)
         self._text(cr, ix + 6, iy + 6, "focused", term_fg)
         self._text(cr, ix + 6, iy + 24, "~ $ tmux", term_fg)
@@ -77,10 +77,10 @@ class Sketch(Gtk.DrawingArea):
         cr.fill()
         self._text(cr, ix + 6, iy + ih / 2 + 6, "pane", term_fg)
         ix, iy, iw, ih = self._window(cr, edge + half + win["GAP"], top, half, tall, win["NORMAL_COLOR"], win,
-                                      apps.get("kitty.bg", "#1b1d21"))
-        self._text(cr, ix + 6, iy + ih - 20, "inactive", apps.get("kitty.fg", term_fg))
+                                      apps.get("kitty.background", "#1b1d21"))
+        self._text(cr, ix + 6, iy + ih - 20, "inactive", apps.get("kitty.foreground", term_fg))
         self._box(cr, ix + iw * 0.5, iy + ih * 0.62, iw * 0.5, ih * 0.2, win["PRESEL_COLOR"])
-        self._text(cr, ix + iw * 0.5 + 6, iy + ih * 0.62 - 16, "preselection", apps.get("kitty.fg", term_fg))
+        self._text(cr, ix + iw * 0.5 + 6, iy + ih * 0.62 - 16, "preselection", apps.get("kitty.foreground", term_fg))
         # notifications and menus take the bar's frame (polybar/launch.sh)
         self._box(cr, self.W - edge - 190, top + 18, 180, 44, apps.get("dunst.bg", "#111214"), frame[:7], thick)
         self._text(cr, self.W - edge - 180, top + 24, "Notification", apps.get("dunst.fg", fg))

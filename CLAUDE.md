@@ -62,7 +62,7 @@ Keys: **sxhkd** reads `sxhkdrc` and runs `bspc ...` (window actions), scripts, o
 | the bar | `polybar/config.ini` | `~/.config/polybar/launch.sh` |
 | HUD | `conky/hud.conf`, `hud.lua` | restart conky (`pkill -x conky; conky -q -c ~/.config/conky/hud.conf &`) |
 | GTK / icons | `themer --gtk NAME --icons NAME` | automatic (`pkill -HUP -x xsettingsd`) |
-| terminal colours | `kitty/cockpit.conf` **and** `alacritty/alacritty.toml`, then `python3 scripts/palette_check.py` | alacritty auto; kitty `ctrl+shift+f5` |
+| terminal and tmux colours | `themer tui` (reloads by itself), or `kitty/cockpit.conf` **and** `alacritty/alacritty.toml`, then `python3 scripts/palette_check.py` | alacritty auto; kitty `ctrl+shift+f5` |
 | tmux | `dot/.tmux.conf` | `tmux source-file ~/.tmux.conf` |
 | power, keyboard light, server mode | `bspwm/power.conf` (read live) | `scripts/power-mode.sh auto --force` for picom/conky |
 | idle lock time | `IDLE_LOCK` in `scripts/idle-lock.sh` | `bspc wm -r` |

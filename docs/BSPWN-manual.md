@@ -563,7 +563,7 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 
 ![themer](screenshots/themer.png)
 
-`themer` has seven tabs (`Ctrl+1` … `Ctrl+7`). What you change is staged: **Apply Changes** (`Ctrl+Enter`) writes it, **Revert Preview** drops it.
+`themer` has eight tabs (`Ctrl+1` … `Ctrl+8`). What you change is staged: **Apply Changes** (`Ctrl+Enter`) writes it, **Revert Preview** drops it.
 
 | Tab | What it does |
 | --- | --- |
@@ -574,6 +574,9 @@ To make a new mode: copy `cockpit.conf` to `modes/mymode.conf` and edit the valu
 | Bar | gaps, height, radius, frame and colours of polybar |
 | Windows | bspwm border style, widths, gaps and colours |
 | System | one colour for several places: bar, windows, tmux, terminals, notifications, rofi |
+| Terminal | colours of kitty, Alacritty, xterm, GNOME Terminal and tmux, all at once or one by one |
+
+**In a terminal:** `themer tui` edits the same terminal and tmux colours without a window, also inside tmux or over ssh. `↑` `↓` choose the colour, `Tab` the terminal, `h` `s` `b` and `←` `→` move the sliders (`Shift`: steps of 10), `#` types a hex value, `y` / `p` copy and paste, `u` undoes, `m` gives every terminal the same colours, `w` writes and reloads, `q` quits. The mouse works too. xterm shows new colours in new windows only.
 
 Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps.
 
@@ -615,7 +618,7 @@ python3 scripts/palette_check.py     # exit code 1 means a target was missed
 | launcher | `dot/.config/rofi/colors/cockpit.rasi` |
 | notifications | `dot/.config/dunst/dunstrc` |
 | window borders | `FOCUSED_COLOR`, `ACTIVE_COLOR`, `NORMAL_COLOR` in the mode profile; inner gap colour `BORDER_GAP_COLOR`, preselection `PRESEL_COLOR` (or themer, Windows tab) |
-| tmux status bar | `status-style` and friends in `dot/.tmux.conf` |
+| tmux status bar | `status-style` and friends in `dot/.tmux.conf` (or themer, Terminal tab) |
 
 ## Wallpaper
 
@@ -685,7 +688,7 @@ and `~/.config/bspwm/scripts/power-mode.sh auto --force` to re-apply after editi
 | the bar: modules, buttons, colours | `dot/.config/polybar/config.ini` | `~/.config/polybar/launch.sh` |
 | the HUD | `dot/.config/conky/hud.conf`, `hud.lua` | `pkill conky; conky -q -c ~/.config/conky/hud.conf &` |
 | GTK / icon theme | run `themer` | automatic |
-| terminal colours or font | `kitty/cockpit.conf`, `alacritty/alacritty.toml` | alacritty: automatic; kitty: `Ctrl+Shift+F5` |
+| terminal colours or font | `themer` or `themer tui`; by hand `kitty/cockpit.conf`, `alacritty/alacritty.toml` | alacritty: automatic; kitty: `Ctrl+Shift+F5` |
 | tmux keys and bar | `dot/.tmux.conf` | `Alt+r` inside tmux |
 | shell aliases / functions | `dot/.zsh/...` | `source ~/.zshrc` or open a new terminal |
 | notifications | `dot/.config/dunst/dunstrc` | `pkill dunst; dunst &` |

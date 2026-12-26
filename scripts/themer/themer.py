@@ -189,10 +189,14 @@ def apply(gtk=None, icons=None):
 def main():
     if sys.argv[1:2] == ["create"]:
         return creator.cli(sys.argv[2:])
+    if sys.argv[1:2] == ["tui"]:
+        import tui
+        return tui.run()
     ap = argparse.ArgumentParser(description="Themer: themes, fonts, wallpaper and bar",
-                                 epilog="themer create -h: make a wallpaper from text and frames")
-    ap.add_argument("--page", default="themes", choices=("themes", "fonts", "wallpaper", "create", "bar", "windows", "system"),
-                    help="tab the window opens on")
+                                 epilog="themer create -h: make a wallpaper from text and frames; "
+                                        "themer tui: edit terminal and tmux colours in a terminal")
+    ap.add_argument("--page", default="themes", help="tab the window opens on",
+                    choices=("themes", "fonts", "wallpaper", "create", "bar", "windows", "system", "terminal"))
     ap.add_argument("--gtk", help="GTK theme name to apply")
     ap.add_argument("--icons", help="icon theme name to apply")
     ap.add_argument("--list", action="store_true", help="list installed GTK and icon themes")

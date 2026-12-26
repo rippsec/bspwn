@@ -286,7 +286,7 @@ cut off instead of switching to the internal one (which works fine on its own, t
 
 ### Themes
 
-`themer` (installed to `~/.local/bin/themer`, also in the app menu) is the desktop's control window: seven tabs (`Ctrl+1` … `Ctrl+7`), an **Ink** (dark) and a **Paper** (light) look, and one bar at the bottom for all of them.
+`themer` (installed to `~/.local/bin/themer`, also in the app menu) is the desktop's control window: eight tabs (`Ctrl+1` … `Ctrl+8`), an **Ink** (dark) and a **Paper** (light) look, and one bar at the bottom for all of them.
 Changes are only **staged** while you make them; **Apply Changes** (`Ctrl+Enter`) writes them and **Revert Preview** drops them. `Esc` closes without applying.
 
 ![themer](docs/screenshots/themer.png)
@@ -326,6 +326,22 @@ The **Windows** tab sets bspwm's borders: a plain line or a line plus inner gap,
 
 The **System** tab gives one colour to several places at once. Each role (lines, quiet lines, background, text, accent, and the line width) lists where it can go: bar, windows, tmux, kitty, Alacritty, notifications and rofi. Ticked places follow the role, unticking gives a place its own colour back, and **Use everywhere** ticks them all. Menus, the calendar, the tray and notifications copy the bar's frame by themselves. GTK and Qt apps keep the colours of their theme.
 
+The **Terminal** tab edits the colours of kitty, Alacritty, xterm, GNOME Terminal and tmux, with a sample session as preview. **All** changes every terminal at once; the other choices change one. **Match all terminals** copies one palette to the rest. Only the colours that changed are written, into the configs themselves. Running windows follow at once; xterm shows them in new windows. GNOME Terminal follows the desktop theme until a colour is applied here, and then gets the whole palette. tmux can name a colour (`red`): it then follows the terminal's palette, until you pick another one.
+
+`themer tui` edits the same colours inside a terminal, also in tmux, over ssh or without a display:
+
+| Key | Does |
+| --- | --- |
+| `↑` `↓`, `Tab` | choose the colour, choose the terminal (or tmux) |
+| `h` `s` `b`, `←` `→` | choose hue, saturation or brightness, and change it (`Shift`: steps of 10) |
+| `#` or `Enter` | type a hex value |
+| `y`, `p` | copy the colour, put it on another one |
+| `u`, `r` | undo one step, go back to what is applied |
+| `m` | give every terminal the colours of this one |
+| `w`, `q` | write and reload, quit (asks when something is not applied) |
+
+The mouse works too: click a colour or a terminal, drag a slider, scroll the list. `≠` marks a colour that is not the same in every terminal, and the contrast with its background is shown beside each one.
+
 Every colour opens the same picker: a saturation and brightness field, a hue strip (and an opacity strip where opacity applies), an eyedropper that takes any pixel of the screen (`Esc` cancels), copy, HEX / RGB / HSL entry, and swatches from the theme, the wallpaper and the colours used last. The arrow keys move the handles, with `Shift` in larger steps.
 
 The window's own fonts, Newsreader and IBM Plex Mono (both SIL Open Font License, texts beside them in `scripts/themer/typefaces/`), are loaded only by Themer and are not installed system-wide.
@@ -352,6 +368,8 @@ Background `#111111` in alacritty and `#1b1d21` in kitty, text `#d0cdc6`, Aptos 
 `super+Return` and `super+shift+Return` open alacritty; kitty is the default elsewhere (the polybar terminal module, rofi and `$TERMINAL`): its graphics protocol shows images and previews (yazi, `kitten icat`), also inside tmux (`allow-passthrough`). alacritty stays installed.
 `alafont` (`scripts/alacritty-font.py`) picks the alacritty font in a terminal UI with live preview, also inside tmux (arrows: font and size, `/` search, `Enter` keep, `Esc` restore).
 Lifted background, soft off-white text, no deep blue; every colour differs by **lightness as well as hue**, so a symlink (cyan) and a directory (blue) are never confused.
+
+Change them with `themer` (Terminal tab) or `themer tui`; both write kitty and alacritty together.
 
 ```sh
 python3 scripts/palette_check.py         # contrast + colour-difference report; exit 1 if a target is missed

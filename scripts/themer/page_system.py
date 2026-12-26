@@ -2,7 +2,7 @@
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
 """System tab: one colour for several places. Ticked places follow the role; the others keep their own colour.
 
-Bar and window colours are handed to their own tabs, so each setting is staged and written in one place only.
+Bar, window and terminal colours are handed to their own tabs, so each setting is staged and written in one place only.
 """
 from gi.repository import Gtk
 
@@ -13,12 +13,13 @@ import ui
 # role -> (title, note, places); the first place gives the role its starting value
 ROLES = {
     "line": ("Lines", "Menus, calendar, tray and notifications copy the bar's frame.",
-             ("bar.border-color", "windows.FOCUSED_COLOR", "tmux.line", "kitty.line")),
+             ("bar.border-color", "windows.FOCUSED_COLOR", "terminal.tmux.line", "terminal.kitty.line")),
     "quiet": ("Quiet lines", "Whatever has no focus.",
-              ("windows.NORMAL_COLOR", "windows.ACTIVE_COLOR", "tmux.quiet", "kitty.quiet")),
-    "background": ("Background", "", ("bar.bg", "windows.BORDER_GAP_COLOR", "alacritty.bg", "kitty.bg", "dunst.bg",
-                                      "rofi.bg")),
-    "text": ("Text", "", ("bar.fg", "alacritty.fg", "kitty.fg", "dunst.fg", "rofi.fg")),
+              ("windows.NORMAL_COLOR", "windows.ACTIVE_COLOR", "terminal.tmux.quiet", "terminal.kitty.quiet")),
+    "background": ("Background", "", ("bar.bg", "windows.BORDER_GAP_COLOR", "terminal.alacritty.background",
+                                      "terminal.kitty.background", "dunst.bg", "rofi.bg")),
+    "text": ("Text", "", ("bar.fg", "terminal.alacritty.foreground", "terminal.kitty.foreground", "dunst.fg",
+                          "rofi.fg")),
     "accent": ("Accent", "", ("bar.accent", "windows.PRESEL_COLOR", "dunst.accent", "rofi.accent")),
 }
 WIDTHS = ("bar.border-size", "windows.line")
@@ -26,7 +27,11 @@ TITLES = {"bar.border-color": "Bar frame", "bar.bg": "Bar", "bar.fg": "Bar", "ba
           "bar.border-size": "Bar frame", "windows.FOCUSED_COLOR": "Focused window",
           "windows.NORMAL_COLOR": "Inactive windows", "windows.ACTIVE_COLOR": "Active, other screen",
           "windows.BORDER_GAP_COLOR": "Window inner gap", "windows.PRESEL_COLOR": "Preselection",
-          "windows.line": "Windows"}
+          "windows.line": "Windows", "terminal.tmux.line": "tmux active pane",
+          "terminal.tmux.quiet": "tmux panes", "terminal.kitty.line": "kitty active split",
+          "terminal.kitty.quiet": "kitty splits", "terminal.kitty.background": "kitty",
+          "terminal.kitty.foreground": "kitty", "terminal.alacritty.background": "Alacritty",
+          "terminal.alacritty.foreground": "Alacritty"}
 
 
 class SystemPage:
@@ -89,7 +94,7 @@ class SystemPage:
     # ---- places
     def _split(self, place):
         owner, key = place.split(".", 1)
-        return (self.app.page(owner), key) if owner in ("bar", "windows") else (None, place)
+        return (self.app.page(owner), key) if owner in ("bar", "windows", "terminal") else (None, place)
 
     def get(self, place):
         page, key = self._split(place)

@@ -18,6 +18,8 @@ import bar  # noqa: E402
 import colors  # noqa: E402
 import creator  # noqa: E402
 import spans  # noqa: E402
+import terminal  # noqa: E402
+import tui  # noqa: E402
 import windows  # noqa: E402
 from staged import Staged  # noqa: E402
 
@@ -215,8 +217,121 @@ class Colors(unittest.TestCase):
             colors.write({"rofi.bg": "#123456"}, home)
             self.assertIn("background:     #123456FF;", path.read_text())
             self.assertEqual(len(before), len(path.read_text()))
-            colors.write({"tmux.line": "#123456"}, home)
-            self.assertNotEqual(colors.current(home)["tmux.quiet"], "#123456")
+
+
+# the tmux bar in its two shapes: plain styles, and one that changes while the prefix is pressed
+TMUX_PREFIX = """set -g pane-border-style fg="#808080"
+set -g status-style "#{?client_prefix,bg=#7aa2f7#,fg=black,bg=black#,fg=red}"   # blue while waiting
+set -g window-status-current-style "#{?client_prefix,fg=black,fg=red}"
+set -g window-status-style "#{?client_prefix,fg=black,fg=gray}"
+set -g status-right "#[bg=#383a3d,fg=#e6e3dd] #{window_width} #[bg=#3c3f42] %H:%M #[default]"
+bind -T root F12 set status-style "fg=colour245,bg=colour238"
+"""
+
+
+class Terminal(unittest.TestCase):
+    DOT = Path(__file__).resolve().parents[2] / "dot"
+
+    def home(self, tmp, **texts):
+        for target, name in terminal.FILES.items():
+            (Path(tmp) / name).parent.mkdir(parents=True, exist_ok=True)
+            (Path(tmp) / name).write_text(texts.get(target) or (self.DOT / name).read_text())
+        return Path(tmp)
+
+    def test_every_colour_of_the_shipped_configs_can_be_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = self.home(tmp)
+            found = terminal.current(home, gnome=False)
+            missing = {f"{t}.{r}" for t in terminal.FILES for r in terminal.roles(t)} - set(found)
+            self.assertLessEqual(missing, {"xterm.cursor-text", "tmux.prefix-bg", "tmux.prefix-fg"})
+            wanted = {key: f"#{i:06x}" for i, key in enumerate(found, start=0xA02030)}
+            terminal.write(wanted, home)
+            self.assertEqual(terminal.current(home, gnome=False), wanted)
+
+    def test_prefix_colours_are_apart_from_the_bar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = self.home(tmp, tmux=TMUX_PREFIX)
+            terminal.write({"tmux.bar-bg": "#111111", "tmux.prefix-fg": "#D8DEE9", "tmux.clock-bg": "#222222"}, home)
+            text = (home / ".tmux.conf").read_text()
+            self.assertIn("bg=#7aa2f7#,fg=#d8dee9,bg=#111111#,fg=red}", text)  # never "#D8": a tmux variable
+            self.assertIn("client_prefix,fg=#d8dee9,fg=gray}", text)
+            self.assertIn("#[bg=#383a3d,fg=#e6e3dd] #{window_width} #[bg=#222222]", text)
+            self.assertIn('"fg=colour245,bg=colour238"', text)
+            lines = terminal.tmux_lines(["bar-bg"], text)
+            self.assertEqual([line.split()[2] for line in lines], ["status-style"])
+
+    def test_nothing_is_written_when_one_value_is_wrong(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = self.home(tmp)
+            before = (home / terminal.FILES["kitty"]).read_text()
+            for bad in ({"kitty.color1": "#123456", "tmux.bar-bg": '"; run-shell id'}, {"kitty.color1": "red"}):
+                with self.assertRaises(ValueError):
+                    terminal.write(bad, home)
+            self.assertEqual((home / terminal.FILES["kitty"]).read_text(), before)
+
+    def test_named_colours_follow_the_palette(self):
+        values = {"kitty.color1": "#d78a7b", "tmux.a": "red", "tmux.b": "colour196", "tmux.c": "colour244"}
+        self.assertEqual([terminal.shown(values, f"tmux.{k}") for k in "abc"], ["#d78a7b", "#ff0000", "#808080"])
+
+    def test_match_leaves_tmux_and_kittys_own_colours(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            values = terminal.current(self.home(tmp), gnome=False)
+        result = terminal.match(values, "alacritty")
+        self.assertEqual(terminal.differing(result), [])
+        self.assertEqual(result["xterm.color3"], values["alacritty.color3"])
+        self.assertEqual({k: c for k, c in result.items() if k.startswith("tmux.") or k == "kitty.url"},
+                         {k: c for k, c in values.items() if k.startswith("tmux.") or k == "kitty.url"})
+
+
+class TerminalEditor(unittest.TestCase):
+    def setUp(self):
+        self.written = []
+        self.values = {f"{t}.{r}": "#808080" for t in ("kitty", "alacritty") for r in terminal.roles(t)}
+        self.values.update({f"tmux.{r}": "red" for r in terminal.TMUX})
+        self.editor = tui.Editor(self.values, lambda c: self.written.append(c) or "ok", lambda: self.editor.now)
+
+    def test_typed_colour_goes_to_every_terminal_and_undo_takes_it_back(self):
+        tui.feed(self.editor, "\x1b[B#e06c75\r")
+        self.assertEqual(self.editor.changes(), {"kitty.foreground": "#e06c75", "alacritty.foreground": "#e06c75"})
+        tui.feed(self.editor, "u")
+        self.assertEqual(self.editor.changes(), {})
+
+    def test_one_terminal_only(self):
+        tui.feed(self.editor, "\t#fff\rw")
+        self.assertEqual(self.written, [{"kitty.background": "#ffffff"}])
+
+    def test_sliding_is_one_undo_step_and_black_keeps_the_hue(self):
+        tui.feed(self.editor, "#3366cc\rb" + "\x1b[1;2D" * 9)
+        self.assertEqual(self.editor.color(), "#000000")
+        tui.feed(self.editor, "\x1b[1;2C" * 8)
+        self.assertEqual(self.editor.color(), "#3366cc")
+        tui.feed(self.editor, "u")
+        self.assertEqual(self.editor.color(), "#3366cc")
+        tui.feed(self.editor, "u")
+        self.assertEqual(self.editor.color(), "#808080")
+
+    def test_quitting_with_changes_asks(self):
+        tui.feed(self.editor, "#123456\rq")
+        self.assertFalse(self.editor.done)
+        tui.feed(self.editor, "\x1b")
+        self.assertFalse(self.editor.done or self.editor.leaving)
+        tui.feed(self.editor, "qq")
+        self.assertTrue(self.editor.done)
+        self.assertEqual(self.written, [])
+
+    def test_draws_at_any_size_and_the_mouse_hits_what_is_drawn(self):
+        for size in ((20, 5), (74, 20), (100, 30), (250, 70)):
+            for target in self.editor.targets:
+                self.editor.switch(target)
+                canvas = self.editor.draw(*size)
+                self.assertEqual((len(canvas.cells), {len(r) for r in canvas.cells}), (size[1], {size[0]}))
+        (x, y, _end), _what = next(s for s in self.editor.spots.items() if s[1] == ("target", "kitty"))
+        tui.feed(self.editor, f"\x1b[<0;{x + 2};{y + 1}M\x1b[<0;{x + 2};{y + 1}m")
+        self.assertEqual(self.editor.target, "kitty")
+        self.editor.draw(100, 30)
+        (x, y, end), _what = next(s for s in self.editor.spots.items() if s[1] == ("bar", 2))
+        tui.feed(self.editor, f"\x1b[<0;{x + 5};{y + 1}M\x1b[<32;{end + 9};{y + 3}M\x1b[<0;1;1m")
+        self.assertEqual(self.editor.color(), "#ffffff")
 
 
 class PickerText(unittest.TestCase):
