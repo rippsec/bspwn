@@ -7,7 +7,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("PangoCairo", "1.0")
-from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
+from gi.repository import Gdk, Gtk, Pango  # noqa: E402
 
 import palette  # noqa: E402
 import store  # noqa: E402
@@ -24,6 +24,7 @@ class Studio:
         settings = Gtk.Settings.get_default()
         # a fixed base under our own stylesheet: the theme being chosen is shown in the proof sheet instead
         settings.set_property("gtk-theme-name", "Adwaita")
+        settings.set_property("gtk-enable-animations", False)  # each one redraws the window at the full frame rate
         self.mode = store.load()["mode"]
         settings.set_property("gtk-application-prefer-dark-theme", self.mode == "dark")
         ui.set_mode(self.mode)
@@ -37,7 +38,7 @@ class Studio:
         self.window.set_icon_name("preferences-desktop-theme")
         self.window.set_default_size(1240, 690)
 
-        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, transition_duration=260)
+        self.stack = Gtk.Stack()
         self.pages, self.builders = {}, self._builders(themer)
         self.shown = set()
         for key, _title in PAGES:
@@ -141,7 +142,7 @@ class Studio:
             self.shown.add(key)
             holder = self.stack.get_child_by_name(key)
             try:
-                self._reveal(self.page(key).panels)
+                self.page(key)
             except Exception as e:  # one broken page must not take the window down
                 holder.pack_start(ui.label(f"This page is unavailable: {e}", "error", wrap=True), True, True, 0)
                 holder.show_all()
@@ -149,28 +150,6 @@ class Studio:
         if key in self.pages:
             self.pages[key].on_show()
         self.nav[key].set_active(True)
-
-    def _reveal(self, panels):
-        """Staggered entrance: each panel fades in and rises into place."""
-        for index, panel in enumerate(panels):
-            panel.set_opacity(0)
-
-            def start(widget=panel):
-                began = []
-
-                def tick(w, clock):
-                    if not began:
-                        began.append(clock.get_frame_time())
-                    t = min(1.0, (clock.get_frame_time() - began[0]) / 320000)
-                    eased = 1 - (1 - t) ** 3
-                    w.set_opacity(eased)
-                    w.set_margin_top(round(18 * (1 - eased)))
-                    return t < 1.0
-
-                widget.add_tick_callback(tick)
-                return False
-
-            GLib.timeout_add(60 + 90 * index, start)
 
     def say(self, text, error=False):
         self.message.set_text(text)

@@ -103,7 +103,6 @@ class TerminalPage:
         stage.body.pack_start(foot, False, False, 0)
         self.widget = ui.box(colors, spacing=12)
         self.widget.pack_start(stage, True, True, 0)
-        self.panels = [colors, stage]
         self._refresh()
 
     def _row(self, sheet, role, title):

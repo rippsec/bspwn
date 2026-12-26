@@ -47,7 +47,6 @@ class BarPage:
                               False, False, 0)
         self.widget = ui.box(left, spacing=12)
         self.widget.pack_start(stage, True, True, 0)
-        self.panels = [shape, inks, stage]
 
     def on_show(self):
         from gi.repository import GdkPixbuf, GLib

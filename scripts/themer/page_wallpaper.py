@@ -49,7 +49,6 @@ class WallpaperPage:
         self.widget = ui.box(spacing=12)
         self.widget.pack_start(sheet, True, True, 0)
         self.widget.pack_start(card, False, False, 0)
-        self.panels = [sheet, card]
         self.fill()
 
     def on_show(self):

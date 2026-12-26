@@ -36,7 +36,6 @@ class WindowsPage:
         stage.body.pack_start(self.note, False, False, 0)
         self.widget = ui.box(left, spacing=12)
         self.widget.pack_start(stage, True, True, 0)
-        self.panels = [geometry, colors, stage]
         self._refresh()
 
     def on_show(self):

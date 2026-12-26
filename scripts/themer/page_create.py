@@ -36,10 +36,8 @@ class CreatePage:
         self.chars = richtext.expand(self.design["text"], self.design["spans"])
         self.screen = creator.screen_size()
         self.size = self.screen
-        self.surface = self.previous = None
-        self.fade = 1.0
+        self.surface = None
         self.pending = 0
-        self.flash = 0
         self.loading = True
 
         # ---- text and selection inspector
@@ -54,7 +52,6 @@ class CreatePage:
         self.editor.connect_after("realize", lambda *_: self.buffer.remove_selection_clipboard(primary))
         self.editor.connect("unrealize", lambda *_: self.buffer.add_selection_clipboard(primary))
         self.buffer.set_text(self.design["text"])
-        self.flash_tag = self.buffer.create_tag("flash")
         self.style_tags = []
         self.buffer.connect("insert-text", self._inserting)
         self.buffer.connect("delete-range", self._deleting)
@@ -114,7 +111,7 @@ class CreatePage:
         self.gap_row = ui.field("Gap", self.gap)
         details = ui.box(ui.field("Width", self.width), self.gap_row, ui.field("Margin", self.margin),
                          ui.field("Colour", self.frame_color), vertical=True, spacing=5)
-        self.frame_reveal = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+        self.frame_reveal = Gtk.Revealer()
         self.frame_reveal.add(details)
         frame_panel = ui.panel("Frame", "04·D", self.frame, self.frame_reveal)
 
@@ -148,7 +145,6 @@ class CreatePage:
 
         self.widget = ui.box(left, spacing=12)
         self.widget.pack_start(stage, True, True, 0)
-        self.panels = [text_panel, style_panel, canvas_panel, stage]
         self.stage_panel = stage
         self._load_widgets()
         self.loading = False
@@ -264,28 +260,7 @@ class CreatePage:
         self.s_rise.set(-over.get("dy", 0))
         self.s_track.set(over.get("tracking", base["tracking"]))
         self.loading = was
-        if selection != getattr(self, "last", None):
-            self.last = selection
-            self._highlight(*selection)
         return False
-
-    def _highlight(self, start, end):
-        """A coral flash over newly selected letters that settles away."""
-        self.flash += 1
-        run, step = self.flash, [8]
-        a, b = self.buffer.get_iter_at_offset(start), self.buffer.get_iter_at_offset(end)
-        self.buffer.remove_tag(self.flash_tag, *self.buffer.get_bounds())
-        self.buffer.apply_tag(self.flash_tag, a, b)
-
-        def fade():
-            if run != self.flash:
-                return False
-            step[0] -= 1
-            self.flash_tag.props.background_rgba = Gdk.RGBA(0.88, 0.42, 0.46, step[0] / 10)
-            return step[0] > 0
-
-        fade()
-        GLib.timeout_add(45, fade)
 
     def _override(self, key, value):
         selection = self._selection()
@@ -324,7 +299,6 @@ class CreatePage:
                                          style=Pango.Style.ITALIC if italic else Pango.Style.NORMAL)
             self.buffer.apply_tag(tag, self.buffer.get_iter_at_offset(i), self.buffer.get_iter_at_offset(i + 1))
             self.style_tags.append(tag)
-        self.flash_tag.set_priority(table.get_size() - 1)
         back = canvas["color"] if canvas["mode"] == "solid" else "#17181b"
         family = base["font"].replace('"', "")
         self.editor_css.load_from_data(
@@ -354,15 +328,9 @@ class CreatePage:
         except ERRORS as e:
             self.status.set_text(str(e))
             return False
-        self.previous, self.surface, self.fade = self.surface, surface, 0.0
+        self.surface = surface
+        self.preview.queue_draw()
         self.status.set_text(f"{self.size[0]}×{self.size[1]} · {len(self.chars)} characters")
-
-        def step():
-            self.fade = min(1.0, self.fade + 0.25)
-            self.preview.queue_draw()
-            return self.fade < 1.0
-
-        GLib.timeout_add(20, step)
         return False
 
     def _resolution(self, choice):
@@ -374,7 +342,6 @@ class CreatePage:
                 child.show()
         self.size = {"screen": self.screen, "1366": (1366, 768),
                      "custom": (self.custom_w.get_value_as_int(), self.custom_h.get_value_as_int())}[choice]
-        self.previous = None
         self.redraw()
 
     def _draw(self, widget, cr):
@@ -393,15 +360,9 @@ class CreatePage:
                 cr.set_source_rgb(*[0.30 if (x + y) // cell % 2 else 0.22] * 3)
                 cr.rectangle(x, y, cell, cell)
                 cr.fill()
-        frames = [(self.surface, 1.0)]
-        # crossfade from the last proof; never on a transparent canvas, where the old letters would show through
-        if (self.fade < 1.0 and self.previous and self.design["canvas"]["mode"] != "transparent"
-                and (self.previous.get_width(), self.previous.get_height()) == (width, height)):
-            frames = [(self.previous, 1.0), (self.surface, self.fade)]
-        for surface, alpha in frames:
-            cr.set_source_surface(surface, 0, 0)
-            cr.get_source().set_filter(cairo.FILTER_GOOD)
-            cr.paint_with_alpha(alpha)
+        cr.set_source_surface(self.surface, 0, 0)
+        cr.get_source().set_filter(cairo.FILTER_GOOD)
+        cr.paint()
         if self.safe.get_active():
             self._draw_safe(cr, width, height, scale)
 

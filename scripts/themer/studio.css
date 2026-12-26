@@ -39,7 +39,7 @@ window.studio textview { font-family: "IBM Plex Mono"; }
 /* navigation: numbered index tabs */
 window.studio button.nav {
   background: none; border: none; border-radius: 0; box-shadow: none; padding: 6px 16px 8px 16px;
-  border-bottom: 3px solid transparent; color: @muted; transition: all 160ms ease-out;
+  border-bottom: 3px solid transparent; color: @muted;
 }
 window.studio button.nav:hover { color: @ink; border-bottom-color: @rule; }
 window.studio button.nav:checked { background-color: transparent; color: @ink; border-color: transparent; border-bottom-color: @accent_primary; }
@@ -54,7 +54,7 @@ window.studio button.nav:checked { background-color: transparent; color: @ink; b
 window.studio button {
   background-image: none; background-color: @surface; color: @ink; border: 1px solid @rule; border-radius: 1px;
   box-shadow: 0 2px 0 alpha(@shade, 0.55); text-shadow: none; -gtk-icon-shadow: none; padding: 3px 10px;
-  min-height: 22px; transition: all 110ms ease-out;
+  min-height: 22px;
 }
 window.studio button:hover { border-color: @ink; }
 window.studio button:active { box-shadow: 0 0 0 alpha(@shade, 0); margin-top: 2px; margin-bottom: -2px; }
@@ -80,7 +80,7 @@ window.studio scale trough { background-color: @rule; border: none; min-height: 
 window.studio scale highlight { background-color: @accent_primary; border: none; }
 window.studio scale slider {
   background-image: none; background-color: @ink; border: 1px solid @bg; border-radius: 0; box-shadow: none;
-  min-width: 8px; min-height: 16px; margin: -8px 0; transition: all 120ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  min-width: 8px; min-height: 16px; margin: -8px 0;
 }
 window.studio scale slider:hover { background-color: @accent_primary; min-height: 20px; margin: -10px 0; }
 
@@ -91,10 +91,10 @@ window.studio switch:checked { background-color: @accent_primary; }
 window.studio switch slider { background-image: none; background-color: @muted; border-radius: 0; border: none; box-shadow: none; }
 window.studio switch:checked slider { background-color: @ink; }
 
-window.studio row { padding: 0; border-bottom: 1px solid alpha(@rule, 0.6); transition: background-color 120ms; }
+window.studio row { padding: 0; border-bottom: 1px solid alpha(@rule, 0.6); }
 window.studio row:hover { background-color: alpha(@grid, 0.3); }
 window.studio row:selected { background-color: alpha(@accent_secondary, 0.35); box-shadow: inset 3px 0 0 @accent_primary; color: @ink; }
-window.studio flowboxchild { border: 1px solid transparent; padding: 4px; transition: all 140ms; }
+window.studio flowboxchild { border: 1px solid transparent; padding: 4px; }
 window.studio flowboxchild:hover { border-color: @rule; }
 window.studio flowboxchild:selected { background-color: alpha(@accent_secondary, 0.3); border-color: @accent_primary; }
 
@@ -121,9 +121,6 @@ window.studio .values button { font-family: "IBM Plex Mono"; font-size: 11px; co
 .stagebar { background-color: @surface; border-top: 1px solid @rule; padding: 7px 18px; }
 .stagebar.dirty { border-top: 2px solid @accent_primary; }
 .lamp { color: @muted; font-size: 13px; }
-.stagebar.dirty .lamp { color: @accent_primary; animation: pulse 1.4s ease-in-out infinite alternate; }
-@keyframes pulse { from { opacity: 1; } to { opacity: 0.35; } }
+.stagebar.dirty .lamp { color: @accent_primary; }
 
 .swatch { padding: 2px; }
-.pop-in { animation: pop 220ms cubic-bezier(0.2, 1.6, 0.4, 1); }
-@keyframes pop { from { opacity: 0.2; } to { opacity: 1; } }

@@ -85,7 +85,6 @@ class FontsPage:
 
         self.widget = ui.box(card, spacing=12)
         self.widget.pack_start(components, True, True, 0)
-        self.panels = [card, components]
         self.quiet = False
         self.refresh()
 

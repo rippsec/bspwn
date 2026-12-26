@@ -63,7 +63,6 @@ class SystemPage:
         stage.body.pack_start(self.sketch, True, True, 0)
         self.widget = ui.box(roles, spacing=12)
         self.widget.pack_start(stage, True, True, 0)
-        self.panels = [roles, stage]
         self._relink()
 
     def _row(self, role, title, note, field, places):

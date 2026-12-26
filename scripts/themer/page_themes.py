@@ -163,7 +163,6 @@ class ThemesPage:
 
         self.widget = ui.box(catalogue, spacing=12)
         self.widget.pack_start(stage, True, True, 0)
-        self.panels = [catalogue, stage]
         self.mock.reload_wallpaper()
         self.fill()
         self.preview()
