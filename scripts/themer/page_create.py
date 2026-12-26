@@ -48,6 +48,11 @@ class CreatePage:
         self.editor_css = Gtk.CssProvider()
         self.editor.get_style_context().add_provider(self.editor_css, Gtk.STYLE_PROVIDER_PRIORITY_USER + 2)
         self.buffer = self.editor.get_buffer()
+        # X11 has one primary selection: a number box that selects its digits would clear the letters chosen here.
+        # GTK registers the text view when it is realized and expects to find that again when it goes away.
+        primary = Gtk.Clipboard.get(Gdk.SELECTION_PRIMARY)
+        self.editor.connect_after("realize", lambda *_: self.buffer.remove_selection_clipboard(primary))
+        self.editor.connect("unrealize", lambda *_: self.buffer.add_selection_clipboard(primary))
         self.buffer.set_text(self.design["text"])
         self.flash_tag = self.buffer.create_tag("flash")
         self.style_tags = []
