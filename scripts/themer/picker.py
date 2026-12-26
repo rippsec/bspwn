@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
-"""The colour picker: saturation/brightness field, hue, opacity, saturation and darkness strips, eyedropper,
+"""The colour picker: saturation/brightness field, hue, opacity, saturation and brightness strips, eyedropper,
 HEX/RGB/HSL and swatches."""
 import colorsys
 import math
@@ -154,10 +154,10 @@ class Picker(Gtk.Box):
         row.pack_start(self.copy_button, False, False, 0)
 
         self.sat_strip = Surface(self._paint_sat, self._sat_moved, 200, 17, 6, flat=True)
-        self.dark_strip = Surface(self._paint_dark, self._dark_moved, 200, 17, 6, flat=True)
+        self.value_strip = Surface(self._paint_value, self._value_moved, 200, 17, 6, flat=True)
         sliders = Gtk.Grid(column_spacing=8, row_spacing=4)
-        self.amounts = []  # percent readouts: saturation, darkness
-        for i, strip in enumerate((self.sat_strip, self.dark_strip)):
+        self.amounts = []  # percent readouts: saturation, brightness
+        for i, strip in enumerate((self.sat_strip, self.value_strip)):
             self.amounts.append(Gtk.Label(width_chars=4, xalign=1))
             sliders.attach(strip, 0, i, 1, 1)
             sliders.attach(self.amounts[i], 1, i, 1, 1)
@@ -222,8 +222,8 @@ class Picker(Gtk.Box):
         self.hue_strip.place(self.hue, 0.5, colorsys.hsv_to_rgb(self.hue, 1, 1))
         self.alpha_strip.place(self.opacity, 0.5, solid)
         self.sat_strip.place(self.sat, 0.5, solid)
-        self.dark_strip.place(1 - self.val, 0.5, solid)
-        for label, amount in zip(self.amounts, (self.sat, 1 - self.val)):
+        self.value_strip.place(self.val, 0.5, solid)
+        for label, amount in zip(self.amounts, (self.sat, self.val)):
             label.set_text(f"{round(amount * 100)}%")
         self.quiet = True
         if typing is not self.entry:
@@ -252,8 +252,8 @@ class Picker(Gtk.Box):
         self.sat = x
         self._moved()
 
-    def _dark_moved(self, x, _y):
-        self.val = 1 - x
+    def _value_moved(self, x, _y):
+        self.val = x
         self._moved()
 
     # ---- painting
@@ -286,8 +286,8 @@ class Picker(Gtk.Box):
     def _paint_sat(self, cr, w, _h):
         self._paint_ramp(cr, w, (self.hue, 0, self.val), (self.hue, 1, self.val))
 
-    def _paint_dark(self, cr, w, _h):
-        self._paint_ramp(cr, w, (self.hue, self.sat, 1), (self.hue, self.sat, 0))
+    def _paint_value(self, cr, w, _h):
+        self._paint_ramp(cr, w, (self.hue, self.sat, 0), (self.hue, self.sat, 1))
 
     def _paint_ramp(self, cr, w, start, end):
         shade = cairo.LinearGradient(0, 0, w, 0)

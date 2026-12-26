@@ -24,21 +24,22 @@ from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 PIDFILE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "polybar-calendar.pid")
 GEOMETRY = os.path.expanduser("~/.cache/bspwn/bar.rasi")   # written by polybar/launch.sh
+BAR_CONFIG = os.path.expanduser("~/.config/polybar/config.ini")
 
 CSS_SRC = """
 * { font-family: "Atkinson Hyperlegible Mono"; font-size: 12pt; }
-window { background-color: #111214; }
-.frame { border-bottom: 2px solid #f2efe9; }
+window { background-color: {bg-solid}; }
+.frame { border-bottom: 2px solid {accent}; }
 .header { padding: 10px 10px 6px 10px; }
-.title { color: #f2efe9; font-weight: bold; letter-spacing: 2px; }
-.arrow { color: #8e9099; padding: 0 8px; }
+.title { color: {accent}; font-weight: bold; letter-spacing: 2px; }
+.arrow { color: {fg-dim}; padding: 0 8px; }
 .arrow:hover, .title:hover { color: #ffffff; }
 .head { color: #6f7178; font-size: 9pt; font-weight: bold; }
 .wk   { color: #4b4d55; font-size: 9pt; }
-.day  { color: #e6e3dd; }
-.weekend { color: #8e9099; }
+.day  { color: {fg}; }
+.weekend { color: {fg-dim}; }
 .other { color: #34363c; }
-.today { background-color: #f2efe9; color: #111214; font-weight: bold; }
+.today { background-color: {accent}; color: {bg-solid}; font-weight: bold; }
 .cell { min-width: 34px; min-height: 26px; }
 .grid { padding: 0 10px 12px 10px; }
 """
@@ -54,11 +55,21 @@ def bar_value(name):
     return m[1].strip() if m else None
 
 
+def themed(css):
+    """`css` with each {name} replaced by that colour of the bar ([colors] in the polybar config)."""
+    with open(BAR_CONFIG, encoding="utf-8") as f:
+        section = re.search(r"^\[colors\][^\n]*\n((?:(?!\[).*\n)*)", f.read(), re.M)[1]
+    colors = dict(re.findall(r"^([\w-]+)[ \t]*=[ \t]*(#[0-9a-fA-F]{6})[ \t]*$", section, re.M))
+    for name in ("bg-solid", "accent", "fg-dim", "fg"):
+        css = css.replace("{%s}" % name, colors[name])
+    return css
+
+
 def build_css():
     """Point sizes follow the X DPI by themselves; scale the pixel values the same way."""
     dpi = Gdk.Screen.get_default().get_resolution()
     k = dpi / 96.0 if dpi and dpi > 0 else 1.0
-    css = re.sub(r"(\d+)px", lambda m: "%dpx" % max(1, round(int(m.group(1)) * k)), CSS_SRC)
+    css = re.sub(r"(\d+)px", lambda m: "%dpx" % max(1, round(int(m.group(1)) * k)), themed(CSS_SRC))
     frame, colour = bar_value("drop-frame"), bar_value("drop-col")
     if frame and colour:     # the bar's frame, in the bar's own pixels (not scaled)
         css += ".frame { border: %s solid %s; }\n" % (frame, colour)

@@ -57,6 +57,7 @@ case "$1" in
   bar|watch)
     # working: one-character spinner, so that the right island does not overflow (plain ASCII: every font has it, the width never changes)
     SPIN=('/' '-' '\' '|')
+    ACCENT=${PB_ACCENT:-#f2efe9}   # the bar accent, exported by launch.sh
     # sessions untouched for 12 h are treated as gone (crashed or killed terminal)
     prune() { find "$DIR" -type f -mmin +720 -delete 2>/dev/null; }
     scan() {   # sets STATE (wait > busy > done, empty = no session) and N, using builtins only (no forks)
@@ -76,8 +77,8 @@ case "$1" in
       case $STATE in
         "")   OUT="" ;;
         wait) OUT="%{F#e5383b}${ICON_WAIT}%{F-}" ;;
-        busy) OUT="%{F#f2efe9}${SPIN[$1]}%{F-}" ;;
-        *)    OUT="%{F#f2efe9}%{u#f2efe9}%{+u}${ICON_DONE}%{-u}%{F-}" ;;
+        busy) OUT="%{F$ACCENT}${SPIN[$1]}%{F-}" ;;
+        *)    OUT="%{F$ACCENT}%{u$ACCENT}%{+u}${ICON_DONE}%{-u}%{F-}" ;;
       esac
     }
     prune

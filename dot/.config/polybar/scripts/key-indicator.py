@@ -10,14 +10,15 @@ Caps Lock state comes from the keyboard LED in sysfs (no `xset` per keypress),
 and a line is printed only when what is shown actually changes.
 """
 import glob
+import os
 import sys
 
 from pynput import keyboard
 
 OFF = "#4b4d55"        # idle keyboard glyph (dim)
 IDLE = "\U000f030c"    # 󰌌 keyboard
-ON = "#f2efe9"         # lit key
-LINE = "#f2efe9"       # underline / overline colour
+ON = os.environ.get("PB_ACCENT", "#f2efe9")   # lit key: the bar accent, exported by launch.sh
+LINE = ON              # underline / overline colour
 
 SLOTS = [  # (name, glyph)
     ("caps", "\U000f030e"),   # 󰌎
