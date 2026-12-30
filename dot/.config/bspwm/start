@@ -1,0 +1,116 @@
+#!/bin/bash
+# bspwm autostart (run by bspwmrc on every start and `bspc wm -r`).
+
+# ── Wallpaper ───────────────────────────────────────────────
+
+# Emblem wallpaper 四 (generated: ~/.bspwn/scripts/wallpaper/gen_emblem.py)
+# alternatives in assets/wallpaper: dragon.jpg (gen_dragon.py), cockpit.jpg (gen_wallpaper.py)
+# Minimal flat wallpaper (centred 四): scripts/wallpaper/gen_minimal.py (mode.sh sets it too, from modes/cockpit.conf)
+feh --no-fehbg --bg-fill "$([[ -f $HOME/.local/share/bspwn/wallpaper.jpg ]] && echo "$HOME/.local/share/bspwn/wallpaper.jpg" || echo "$HOME/.bspwn/assets/wallpaper/rippsec.png")" 2>/dev/null || hsetroot -solid "#111214"
+# more generators: gen_batascii.py (ASCII bat), gen_cheatsheet.py (cheatsheet)
+
+# ── Input & display ─────────────────────────────────────────
+
+
+# TouchPad + TrackPoint (touchpad.sh holds the TrackPoint speed; found by name): speed, tap, scrolling, disable-while-typing
+"$HOME/.config/bspwm/scripts/touchpad.sh" apply &
+
+xset -b                 # no beep
+xset r rate 350 25      # keyboard repeat: delay ms, rate Hz
+
+# After 5 min idle: lock first, then turn the display off (done by scripts/idle-lock.sh, which watches the idle time).
+# X's own screensaver/DPMS timers are off so they cannot blank the screen before the lock is up. Only the display
+# sleeps; the machine keeps running. IDLE_LOCK (seconds) can be set in the environment of idle-lock.sh.
+xset s off
+xset +dpms
+xset dpms 0 0 0
+
+# ── Background processes ────────────────────────────────────
+
+# restart_process CMD [ARGS]: kill every instance of CMD by name, then start it again.
+restart_process() {
+  local process_name="$1"
+  local cmd="$@"
+
+  # Kill by process name (not full command line) so stray instances started
+  # with different/no arguments still get cleaned up before we respawn
+  pkill -x -e "$process_name" || true
+  sleep 0.1
+  # Start the process
+  $cmd &
+}
+
+pkill -f xfce4-notifyd || true  # dunst is the notification daemon
+
+# one entry per process (quote commands with arguments)
+process_list=(
+  # kdeconnectd: started by scripts/power-mode.sh on AC, unless KDECONNECT=0 in power.conf
+  "lxpolkit"
+  "xfce4-clipman"
+  "nm-applet"
+  "dunst"
+  "sxhkd"
+  "xsettingsd"
+  # xss-lock (lock when the screen blanks and before suspend): started below by scripts/idle-lock.sh, which restarts it if it dies
+  # conky: started by scripts/power-mode.sh (via mode.sh apply), AC only and only with CONKY=1 in the mode profile
+  "xfce4-notes"
+  # picom: started by scripts/power-mode.sh (via mode.sh apply): AC only, and not at all with PICOM=0 in power.conf
+  "xbindkeys"
+)
+
+# Gnome Keyring — must start before nm-applet/chromium/kdeconnect or they
+# will pop up a "create keyring" dialog on every launch
+if command -v gnome-keyring-daemon &>/dev/null; then
+  eval $(gnome-keyring-daemon --start --daemonize --components=pkcs11,secrets,ssh 2>/dev/null)
+  export GNOME_KEYRING_CONTROL GNOME_KEYRING_PID SSH_AUTH_SOCK
+fi
+
+# wake the audio system so volume keys work immediately
+$HOME/.config/bspwm/scripts/audio-wakeup.sh &
+
+# Stop any running conky here; power-mode.sh starts a fresh one if the profile wants it (no flash at login when CONKY=0)
+pkill -x conky || true
+
+for process in "${process_list[@]}"; do
+  restart_process $process
+done
+
+# ── Mode, daemons & helpers ─────────────────────────────────
+
+# Desktop mode (cockpit | undercover): theme, panel, geometry, wallpaper, picom/conky + power profile
+"$HOME/.config/bspwm/scripts/mode.sh" apply &
+setsid "$HOME/.config/bspwm/scripts/power-watch.sh" >/dev/null 2>&1 &
+# Idle lock: the screen locks the moment it blanks (xset s 300 above), and before suspend
+setsid "$HOME/.config/bspwm/scripts/idle-lock.sh" >/dev/null 2>&1 &
+# Keyboard backlight idle-off and server-mode watcher (single-instance daemons; settings in bspwm/power.conf)
+setsid "$HOME/.config/bspwm/scripts/kbd-backlight.py" >/dev/null 2>&1 &
+setsid "$HOME/.config/bspwm/scripts/servermode.py" daemon >/dev/null 2>&1 &
+# HDMI/DP: mirror on plug (single instance)
+setsid "$HOME/.config/bspwm/scripts/mirror.sh" watch >/dev/null 2>&1 &
+
+redshift -x
+"$HOME/.config/bspwm/scripts/mirror.sh" tint   # laptop panel only, never an external screen
+
+# Pre-warm browser libraries into page cache in background.
+# vmtouch -qt: maps files into RAM silently. libxul.so (~160MB) is the main
+# Firefox startup bottleneck — after this runs, cold-start drops from ~3s to <1s.
+# Runs async so it never blocks the session startup sequence.
+(vmtouch -qt \
+  /usr/lib/firefox-esr/libxul.so \
+  /usr/lib/firefox-esr/firefox-esr \
+  /usr/lib/chromium/chromium \
+  2>/dev/null) &
+
+# jgmenu --hide-on-startup is a daemon that never exits. Run it in the background and replace the old copy:
+# in the foreground this script never returned, so every `bspc wm -r` left another `start` shell and
+# another jgmenu behind (and the lines after it never ran).
+pkill -x jgmenu || true
+rm -f ~/.jgmenu-lockfile
+jgmenu --hide-on-startup &
+
+if pgrep -f "skippy-xd --start-daemon" > /dev/null; then
+  pkill -USR1 skippy-xd
+fi
+skippy-xd --start-daemon &
+pkill -x unclutter || true
+unclutter -idle 0.5 &
