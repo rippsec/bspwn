@@ -156,10 +156,16 @@ Cockpit windows have a **double border**: a 1 px line (`#000000`, focused or not
 In the **bspwn** login session (`/usr/local/bin/bspwn-session` -> `scripts/session.sh`) undercover swaps bspwm for **xfwm4** (`WM=xfwm4`), so windows get real Windows-10 frames; the switch keeps all windows open and bspwm puts them back on their desktops on return. In the plain **bspwm** session undercover only floats the windows.
 `super+ctrl+e` switches to undercover, minimises every window and opens an OnlyOffice spreadsheet maximised on top (`scripts/boss.sh`).
 
+### Overview
+
+`super+Tab` (or `alt+Tab`) shows every occupied desktop with previews of its windows. Keep the modifier held and press `Tab` / `shift+Tab` to step through windows, most recently used first; release to switch. A quick tap goes back to the previous window. While it is open: arrows move between desktops, `1`-`9`, `0` jump to one, `Enter` or a click switches, middle click closes a window, `Esc` cancels.
+
+Previews are copies taken while a window is on screen (every 2 s), held in memory only. A window not seen since login shows its icon and name. No compositor is needed. Script: `scripts/overview.py` in the bspwm config.
+
 ### Full area
 
-`super+shift+f` (cockpit only) keeps windows tiled but gives them the whole screen: bar hidden, no padding, gaps or borders. Rest the pointer on the top edge to show the bar above the windows;
-`super+ctrl+f` keeps it shown, and on an empty desktop it is always shown. While the screen is locked it never shows or raises the bar. Press `super+shift+f` again to restore the layout. The state is not kept across logins. Script: `scripts/fullarea.py` in the bspwm config.
+`super+shift+f` (cockpit only) keeps windows tiled but gives them the whole screen: bar hidden, no padding, gaps or borders. Hovering the top edge does not bring the bar up;
+`super+ctrl+f` shows it and keeps it shown, and on an empty desktop it is always shown. While the screen is locked it never shows or raises the bar. Press `super+shift+f` again to restore the layout. The state is not kept across logins. Script: `scripts/fullarea.py` in the bspwm config.
 
 ## Everyday keys
 
@@ -167,7 +173,7 @@ In the **bspwn** login session (`/usr/local/bin/bspwn-session` -> `scripts/sessi
 | --- | --- |
 | `super+Return` / `super+shift+Return` | terminal (attached to tmux) / plain terminal |
 | `super+d` / `super+r` | app menu (jgmenu) / launcher (rofi) |
-| `super+Tab`, `alt+Tab` | window overview / switcher (skippy-xd) |
+| `super+Tab`, `alt+Tab` | desktop and window overview with previews ([details](#overview)) |
 | `super+ctrl+u` | toggle cockpit / undercover mode |
 | `super+shift+f` / `super+ctrl+f` | full area on/off / keep its bar shown |
 | `super+ctrl+e` | undercover + minimise everything + OnlyOffice spreadsheet on top |
@@ -221,7 +227,7 @@ No root is needed: the keyboard LED is set through logind and the lid is handled
 | `KDECONNECT` | `0` | `1` = run `kdeconnectd` on AC; it is always stopped on battery. `0` = never run it (about 70 MB less). |
 
 `scripts/power-mode.sh` reads it whenever the power source changes or a mode is applied; to apply it at once run `~/.config/bspwm/scripts/power-mode.sh auto --force`.
-Without picom, window transparency (e.g. alacritty's `opacity`), shadows and animations are off. The bar, rofi menus, dunst and skippy-xd use opaque backgrounds, so they look the same with or without picom.
+Without picom, window transparency (e.g. alacritty's `opacity`), shadows and animations are off. The bar, rofi menus and dunst use opaque backgrounds, so they look the same with or without picom.
 
 #### Keyboard backlight
 
@@ -415,7 +421,7 @@ Edit both files together, re-run the checker, and look at it in a real terminal.
   stay at its lowest clock (about 0.8 GHz) after resume while the governor still reads `performance`. Log: `journalctl -t bspwn-cpufreq`.
 - **Volume keys**: `sxhkd/scripts/volume_control.sh` uses `pactl` only and takes a lock, so a held key (about 25 repeats per second) cannot queue more runs than the machine can finish; a press that arrives while one is running is dropped.
 - **Audio output**: `pipewire/pipewire-pulse.conf.d/switch-on-connect.conf` loads `module-switch-on-connect`, so sound moves to a newly connected output (Bluetooth, USB). Linked by `install.sh -config`; applies after `systemctl --user restart pipewire-pulse`.
-- **Autostart**: `bspwm/start` runs `jgmenu`, `skippy-xd` and `unclutter` in the background and replaces any old copy, so `bspc wm -r` no longer leaves extra `start` shells or helpers behind.
+- **Autostart**: `bspwm/start` runs `jgmenu`, the overview and `unclutter` in the background and replaces any old copy, so `bspc wm -r` no longer leaves extra `start` shells or helpers behind.
 - **Stale polybar helpers**: `bspwm/scripts/polybar-reap.sh` stops module scripts (`tail = true` modules such as `micvol.sh` or `servermode.py bar --follow`) that outlive their bar. `polybar/launch.sh` and `mode.sh` run `polybar-reap.sh all` after stopping polybar, and `power-watch.sh` runs `polybar-reap.sh orphans` every 60 s. The module list is read from `polybar/config.ini`. Log: `journalctl -t bspwn-reap`.
 
 ## Adapting it to your machine (with Claude Code)

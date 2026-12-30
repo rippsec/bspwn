@@ -108,9 +108,7 @@ pkill -x jgmenu || true
 rm -f ~/.jgmenu-lockfile
 jgmenu --hide-on-startup &
 
-if pgrep -f "skippy-xd --start-daemon" > /dev/null; then
-  pkill -USR1 skippy-xd
-fi
-skippy-xd --start-daemon &
+# super+Tab / alt+Tab overview with previews (replaces a running copy)
+setsid "$HOME/.config/bspwm/scripts/overview.py" daemon >/dev/null 2>&1 &
 pkill -x unclutter || true
 unclutter -idle 0.5 &

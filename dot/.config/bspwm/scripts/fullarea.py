@@ -3,9 +3,8 @@
 # Copyright (c) 2025-2026 rippsec and contributors. See LICENSE and NOTICE.md.
 """Full-area mode (cockpit): windows stay tiled but use the whole screen.
 
-While on: no top/bottom padding, no gaps, no borders, polybar hidden. Resting the pointer on the
-top edge shows the bar above the windows; it hides again when the pointer leaves it.
-On an empty desktop the bar stays shown.
+While on: no top/bottom padding, no gaps, no borders, polybar hidden. The pointer never brings the
+bar up; it is shown only on an empty desktop or while pinned.
 While the screen is locked nothing is shown or raised, so the bar never covers the lock screen.
 
 Usage: fullarea.py toggle    start / stop the mode (stopping restores the mode profile's geometry)
@@ -24,14 +23,11 @@ RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 PIDFILE = os.path.join(RUNTIME, "bspwn-fullarea.pid")
 MODE_FILE = os.path.expanduser("~/.cache/bspwn-mode")
 PROFILES = os.path.expanduser("~/.config/bspwm/modes")
-POPUPS = ("rofi", "jgmenu", "skippy-xd", "dunst")   # kept above the shown bar
+POPUPS = ("rofi", "jgmenu", "bspwn-overview", "dunst")   # kept above the shown bar
 BARS = ("left", "center", "right")   # the "tray" drawer stays under its button
 
-TICK = 0.1          # pointer sampling while on
-DWELL = 0.2         # pointer on the top row this long -> show
-LINGER = 0.6        # pointer away from the bar this long -> hide
+TICK = 0.2          # longest wait between state checks while on
 CHECK = 1.0         # re-assert geometry / hidden bars (survives `bspc wm -r`, polybar restarts)
-BAR_ZONE = 32       # pointer at or above this y counts as "on the bar" (raised to fit OUTER_GAP)
 
 
 def run(*cmd):
@@ -204,23 +200,7 @@ class Bars:
             if any(self.mapped(w) for w in found.get(name, [])):
                 self.msg(name, "hide")
 
-    def pointer(self):
-        p = self.root.query_pointer()
-        return p.root_x, p.root_y
-
-    def over_tray(self, x, y):
-        """True while the tray drawer is open and the pointer is on or next to it."""
-        for w in self.windows().get("tray", []):
-            if self.mapped(w):
-                g = w.get_geometry()
-                if g.x - 8 <= x <= g.x + g.width + 8 and y <= g.y + g.height + 8:
-                    return True
-        return False
-
-
 def daemon():
-    global BAR_ZONE
-    BAR_ZONE = profile_geometry()[0] + 6
     bars = Bars()
     flags = {"stop": False, "pin": False}
     signal.signal(signal.SIGTERM, lambda *_: flags.update(stop=True))
@@ -228,30 +208,17 @@ def daemon():
 
     set_geometry(0, 0, 0, 0)
     bars.hide()
-    shown, edge_since, away_since, checked = False, None, None, 0.0
+    shown, checked = False, 0.0
     events, empty = Events(), desktop_empty()
     try:
         while not flags["stop"] and current_mode() == "cockpit":
             now = time.monotonic()
-            x, y = bars.pointer()
             if flags["pin"] or empty:
                 if not shown:
                     shown = bars.show()
-                away_since = None
-            elif not shown:
-                if y <= 0 and not run("bspc", "query", "-N", "-n", "focused.fullscreen"):
-                    edge_since = edge_since or now
-                    if now - edge_since >= DWELL:
-                        shown, edge_since = bars.show(), None
-                else:
-                    edge_since = None
-            elif y <= BAR_ZONE or bars.over_tray(x, y):
-                away_since = None
-            else:
-                away_since = away_since or now
-                if now - away_since >= LINGER:
-                    bars.hide()
-                    shown, away_since = False, None
+            elif shown:
+                bars.hide()
+                shown = False
 
             if now - checked >= CHECK:
                 checked = now
@@ -266,10 +233,7 @@ def daemon():
                 else:
                     bars.hide_stray()
             if events.wait(TICK):
-                was_empty, empty = empty, desktop_empty()
-                if was_empty and not empty and not flags["pin"] and y > BAR_ZONE:
-                    bars.hide()                 # don't linger over a window that just appeared
-                    shown, away_since = False, None
+                empty = desktop_empty()
     finally:
         events.close()
         # in another mode, mode.sh has already set that mode's geometry and panel

@@ -157,17 +157,26 @@ A *conky* widget on the right: a clock and calendar, then blocks for **SYSTEM**,
 7. **Rotate.** `Super+Shift+r` turns the whole layout 90 degrees.
 8. **Desktops.** `Super+1`..`9`,`0` switch desktop; add `Shift` to carry the focused window along. Use desktops to group work: 1 = main, 2 = browser, 3 = notes, and so on.
 
+## Overview
+
+`Super+Tab` (or `Alt+Tab`) shows every occupied desktop with previews of its windows.
+
+- Keep the modifier held and press `Tab` / `Shift+Tab` to step through windows, most recently used first; release to switch. A quick tap goes back to the previous window.
+- Arrows move between desktops, `1`..`9`, `0` jump to one, `Enter` or a click switches, middle click closes a window, `Esc` cancels.
+- Previews are copies taken while a window is on screen, held in memory only. A window not seen since login shows its icon and name.
+- The script is `dot/.config/bspwm/scripts/overview.py`.
+
 ## Full area
 
 `Super+Shift+f` (cockpit only) lets the windows use the whole screen while staying tiled: no bar, padding, gaps or borders. A second window splits the screen as usual. Press it again to restore the normal layout.
 
-- Rest the pointer on the top edge and the bar appears above the windows; it hides when the pointer leaves it. `Super+Ctrl+f` keeps it shown until pressed again.
+- The pointer on the top edge does not bring the bar up over windows. `Super+Ctrl+f` shows it and keeps it shown until pressed again.
 - On a desktop with no windows the bar stays shown.
-- The launcher (rofi), jgmenu, skippy-xd and notifications stay above the shown bar.
+- The launcher (rofi), jgmenu, the overview and notifications stay above the shown bar.
 - While the screen is locked the bar is never shown or raised, so it cannot cover the lock screen.
 - It applies to every desktop and survives `Super+Esc`, not a new login. Switching to undercover ends it.
-- With no borders there is no focus frame while it is on, and the top edge does not call the bar over a fullscreen window (`Super+f`).
-- The script is `dot/.config/bspwm/scripts/fullarea.py` (`toggle`, `pin`, `status`); the hover timings are constants at its top.
+- With no borders there is no focus frame while it is on.
+- The script is `dot/.config/bspwm/scripts/fullarea.py` (`toggle`, `pin`, `status`).
 
 ## Mouse
 

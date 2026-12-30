@@ -20,9 +20,10 @@ SXHKD = [
   ("super+n", "Desktop notes: edit"),
   ("super+shift+n", "Desktop notes: quick-add a todo"),
   ("super+ctrl+n", "Desktop notes: tick a task"),
-  ("super+Tab", "Window overview (skippy-xd paging)"),
-  ("alt+Tab", "Window switcher: hold Alt, Tab cycles, release to focus"),
-  ("alt+shift+Tab", "Window switcher, backwards"),
+  ("super+Tab", "Overview with previews: hold Super, Tab steps through windows, release to switch"),
+  ("alt+Tab", "The same overview, held with Alt"),
+  ("super+shift+Tab", "Overview, stepping backwards"),
+  ("alt+shift+Tab", "Overview with Alt, backwards"),
  ]),
  ("Desktop, power and system", [
   ("super+x", "Lock the screen"),

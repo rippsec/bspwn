@@ -16,9 +16,10 @@
 | `Super+n` | Desktop notes: edit |
 | `Super+shift+n` | Desktop notes: quick-add a todo |
 | `Super+ctrl+n` | Desktop notes: tick a task |
-| `Super+Tab` | Window overview |
-| `alt+Tab` | Window switcher: hold Alt, Tab cycles, release to focus |
-| `alt+shift+Tab` | Window switcher, backwards |
+| `Super+Tab` | Overview with previews: hold Super, Tab steps through windows, release to switch |
+| `alt+Tab` | The same overview, held with Alt |
+| `Super+shift+Tab` | Overview, stepping backwards |
+| `alt+shift+Tab` | Overview with Alt, backwards |
 
 ## Desktop: Desktop, power and system
 

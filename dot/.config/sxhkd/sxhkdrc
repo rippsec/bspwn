@@ -15,7 +15,7 @@ super + shift + Return
 super + G
     chromium --disable-gpu --disable-accelerated-2d-canvas --disable-accelerated-video-decode --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-features=VizDisplayCompositor --disable-gcm-client --enable-unsafe-swiftshader --disable-webrtc
 
-# full area: tiled windows use the whole screen, bar hidden (hover the top edge to see it)
+# full area: tiled windows use the whole screen, bar hidden (no reveal on hover)
 super + F
     "$HOME/.config/bspwm/scripts/fullarea.py" toggle
 
@@ -37,16 +37,13 @@ super + d
 super + r
     ~/.config/bspwm/scripts/launcher.sh
 
-# window switcher
-super + Tab
-    skippy-xd --paging
+# overview of desktops and windows with previews: hold super, Tab steps, release switches
+super + {_,shift + }Tab
+    "$HOME/.config/bspwm/scripts/overview.py" show super {next,prev}
 
-# Windows-style alt+tab: hold alt, tab cycles through windows, release alt to focus
-alt + Tab
-    skippy-xd --switch --next --pivot Alt_L
-
-alt + shift + Tab
-    skippy-xd --switch --prev --pivot Alt_L
+# the same held with alt
+alt + {_,shift + }Tab
+    "$HOME/.config/bspwm/scripts/overview.py" show alt {next,prev}
 
 # desktop notes widget (conky/notes): edit / quick-add todo / tick a task
 super + n
